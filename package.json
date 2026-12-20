@@ -1,0 +1,32 @@
+{
+  "name": "replayproof-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Autonomous reliability engineering platform powered by Tirion, Omega, and SonarQube",
+  "main": "dist/src/index.js",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+  },
+  "keywords": [
+    "omega",
+    "tirion",
+    "ai",
+    "reliability",
+    "hackathon"
+  ],
+  "author": "ReplayProof AI Team",
+  "license": "MIT",
+  "dependencies": {
+    "@future-agi/omega-core": "^1.0.0",
+    "@future-agi/omega-sdk": "^1.0.0",
+    "@future-agi/omega-memory": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.3.3"
+  }
+}

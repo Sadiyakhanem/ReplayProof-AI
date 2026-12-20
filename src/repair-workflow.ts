@@ -7,10 +7,11 @@ import { assertShareable, repairPrompt, repairSource, tirionRepair, type RepairA
 import { putPatch, verifyRepair } from './repair-verification.js';
 import type { RepairState } from './repair-store.js';
 import { errorText } from './process.js';
+import { scanQuality, type QualityCheck } from './sonar-scan.js';
 
-const ids = ['repair-1', 'verify-1', 'repair-2', 'verify-2'] as const;
+const ids = ['repair-1', 'verify-1', 'quality-1', 'repair-2', 'verify-2', 'quality-2', 'decision'] as const;
 const graph: AgentWorkflow = {
-  id: 'replayproof-repair', name: 'Isolated repair and verification', version: '1', entryNodeIds: [ids[0]], outputNodeId: ids[3],
+  id: 'replayproof-repair', name: 'Isolated repair and verification', version: '2', entryNodeIds: [ids[0]], outputNodeId: 'decision',
   nodes: ids.map(id => ({ id, kind: 'tool', config: { tool: id.replace('-', '_'), arguments: {} } })),
   edges: ids.slice(1).map((target, index) => ({ id: `next-${target}`, source: ids[index], target })),
 };
@@ -22,7 +23,7 @@ export function repairReport(store: Checkpoints, id: string) {
   const repository = store.run(job.run_id);
   return { schemaVersion: 1, experimentId: id, repository: { commit: repository.commit_hash },
     original: { result: job.validate, image: job.pinned_image, experiment: job.plan?.supported, execution: job.execute?.evidence },
-    ...repair, attempts: repair.attempts.map(({ source: _source, ...attempt }) => attempt) };
+    ...repair, decision: repair.decision ?? 'pending', attempts: repair.attempts.map(({ source: _source, ...attempt }) => attempt) };
 }
 
 type RepairVerifier = (input: Parameters<typeof verifyRepair>[0]) => Promise<{ accepted: boolean; reason: string; [key: string]: unknown }>;
@@ -36,7 +37,8 @@ function compactFeedback(verification: RepairState['attempts'][number]['verifica
     tests: [detailed.testBefore, detailed.testAfter].filter(Boolean).map(result => ({ phase: result?.phase, exitCode: result?.exitCode, stop: result?.stop })) };
 }
 
-export async function repairWorkflow(store: Checkpoints, workspace: string, id: string, agent: RepairAgent = tirionRepair, verify: RepairVerifier = verifyRepair) {
+export async function repairWorkflow(store: Checkpoints, workspace: string, id: string, agent: RepairAgent = tirionRepair, verify: RepairVerifier = verifyRepair,
+  qualityCheck: QualityCheck = scanQuality, qualityOnly = false) {
   if (!runIdPattern.test(id)) throw new Error('Invalid experiment job ID');
   const job = store.experiments.get(id);
   const run = store.snapshot(job.run_id);
@@ -55,7 +57,10 @@ export async function repairWorkflow(store: Checkpoints, workspace: string, id: 
   mkdirSync(agentDirectory, { recursive: true, mode: 0o700 });
   return withRunLock(join(directory, 'process-lock.sqlite'), async () => {
     const state: RepairState = store.repairs.get(id) ?? { profile: 'chatgpt', status: 'running', stage: null, attempts: [], events: [], omega: [] };
-    if (state.status === 'verified' || state.status === 'rejected') return repairReport(store, id);
+    if (state.decision === 'accepted' || state.decision === 'rejected' || state.status === 'rejected') return repairReport(store, id);
+    if (qualityOnly && !state.attempts.some(attempt => attempt.verification?.accepted)) {
+      throw new Error('Quality-only resume requires a previously functionally verified proposal');
+    }
     const save = () => store.repairs.save(id, state);
     const event = (stage: string, outcome: string) => state.events.push({ stage, outcome, time: new Date().toISOString() });
     if (state.stage) event(state.stage, 'interrupted');
@@ -68,19 +73,32 @@ export async function repairWorkflow(store: Checkpoints, workspace: string, id: 
       const index = stage.endsWith('1') ? 0 : 1;
       runtime.tools.register({ name: stage.replace('-', '_'), description: stage,
         inputSchema: { type: 'object', additionalProperties: false }, execute: async () => {
-          if (state.attempts.some(item => item.verification?.accepted)) return { status: 'skipped' };
+          if (stage === 'decision') {
+            const last = state.attempts.at(-1);
+            const accepted = state.attempts.some(attempt => attempt.verification?.accepted === true &&
+              attempt.quality?.status === 'passed' && attempt.quality.patched.gate?.status === 'OK' && attempt.quality.patched.analysisId);
+            state.decision = accepted ? 'accepted' : last?.verification?.accepted
+              ? last.quality?.status === 'failed' && (state.attempts.length === 2 || !last.quality.handoff) ? 'rejected' : 'pending'
+              : state.attempts.length === 2 && last?.verification ? 'rejected' : 'pending';
+            event(stage, state.decision);
+            save();
+            return { status: state.decision };
+          }
+          const previous = state.attempts[index - 1];
+          if (previous?.verification?.accepted && !(previous.quality?.status === 'failed' && previous.quality.handoff)) return { status: 'skipped' };
+          if (qualityOnly && !stage.startsWith('quality')) return { status: 'skipped' };
+          if (stage.startsWith('quality') && !state.attempts[index]?.verification?.accepted) return { status: 'skipped' };
           const started = Date.now();
           state.stage = stage;
           save();
           try {
             if (stage.startsWith('repair')) {
-              const previous = state.attempts[index - 1];
               const attempt = state.attempts[index] ??= { prompt: repairPrompt({ file: spec.targetFile,
                 source: repairSource(original, spec.targetFile), commit,
                 evidence: { invariant: spec.expectedInvariant, workload: spec.workload, fault: spec.faultType, timeoutMs: spec.timeoutMs,
                   reproduction: spec.replay.slice(0, 4), violations: job.validate?.violations, trials: before.trials.map(trial => ({
                     violations: trial.violations, phases: trial.phases.map(phase => ({ phase: phase.phase, stop: phase.stop, exitCode: phase.exitCode })) })) },
-                previous: previous ? { diff: previous.diff, verification: compactFeedback(previous.verification) } : null,
+                previous: previous ? { diff: previous.diff, verification: compactFeedback(previous.verification), sonar: previous.quality?.handoff } : null,
               }) };
               save();
               if (attempt.source === undefined) {
@@ -88,6 +106,18 @@ export async function repairWorkflow(store: Checkpoints, workspace: string, id: 
                 assertShareable(source);
                 attempt.source = source;
                 attempt.generationMs = Date.now() - started;
+              }
+            } else if (stage.startsWith('quality')) {
+              const attempt = state.attempts[index];
+              if (attempt.quality?.status !== 'passed' && attempt.quality?.status !== 'failed') {
+                if (!attempt.source || !attempt.diff) throw new Error('Verified proposal is missing source or diff');
+                const qualityDir = join(directory, `quality-${index + 1}`);
+                const scan = attempt.quality ??= { status: 'pending', baseline: {}, patched: {}, newIssues: null, handoff: null };
+                // Rebuild from the saved proposal, not a mutable prior verification checkout.
+                const patch = await putPatch(original, join(directory, `scan-input-${index + 1}`), commit, spec.targetFile, attempt.source);
+                if (patch.diff !== attempt.diff) throw new Error('Quality input differs from the functionally verified patch');
+                attempt.quality = await qualityCheck({ original, patched: patch.checkout, directory: qualityDir, targetFile: spec.targetFile, quality: scan, save });
+                if (attempt.quality?.handoff) event(stage, 'sonar-handoff');
               }
             } else {
               const attempt = state.attempts[index];
@@ -118,7 +148,7 @@ export async function repairWorkflow(store: Checkpoints, workspace: string, id: 
             if (attempt) {
               attempt.error = failure;
               if (stage.startsWith('repair')) attempt.generationMs = Date.now() - started;
-              else attempt.verificationMs = Date.now() - started;
+              else if (stage.startsWith('verify')) attempt.verificationMs = Date.now() - started;
             }
             event(stage, failure);
             state.stage = null;
@@ -135,7 +165,7 @@ export async function repairWorkflow(store: Checkpoints, workspace: string, id: 
     try {
       const result = await runner.run(graph, { input: null, sessionId: id });
       if (result.status !== 'succeeded') throw new Error(failure ?? `Omega repair ended with ${result.status}`);
-      state.status = state.attempts.some(item => item.verification?.accepted) ? 'verified' : 'rejected';
+      state.status = state.attempts.some(item => item.verification?.accepted) ? 'verified' : store.repairs.get(id)?.decision === 'rejected' ? 'rejected' : 'blocked';
     } catch (error) {
       state.status = 'blocked';
       save();

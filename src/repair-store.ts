@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { Quality } from './sonar.js';
 
 export const repairSchema = `CREATE TABLE repair_jobs (
   id TEXT PRIMARY KEY REFERENCES experiment_jobs(id), data TEXT NOT NULL CHECK(json_valid(data)), updated_at TEXT NOT NULL
@@ -12,11 +13,13 @@ export interface RepairAttempt {
   verificationMs?: number;
   verification?: { accepted: boolean; reason: string };
   error?: string;
+  quality?: Quality;
 }
 export interface RepairState {
   profile: string;
   status: 'running' | 'blocked' | 'verified' | 'rejected';
   stage: string | null;
+  decision?: 'accepted' | 'rejected' | 'pending';
   attempts: RepairAttempt[];
   events: { stage: string; outcome: string; time: string }[];
   omega: { id: string; phase: string; time: string }[];

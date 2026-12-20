@@ -26,8 +26,9 @@ export function repairPrompt(input: { file: string; source: string; commit: stri
 
 export type RepairAgent = (prompt: string, cwd: string, profile: string) => Promise<string>;
 function invoke(args: string[], cwd: string, input?: string): Promise<string> {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toUpperCase() !== 'SONAR_TOKEN'));
   return new Promise((resolve, reject) => {
-    const child = execFile('tirion', args, { cwd, shell: false, windowsHide: true, timeout: 150_000, maxBuffer: 256 * 1024 }, (error, stdout, stderr) => {
+    const child = execFile('tirion', args, { cwd, env, shell: false, windowsHide: true, timeout: 150_000, maxBuffer: 256 * 1024 }, (error, stdout, stderr) => {
       if (!error) resolve(stdout);
       else if (/rate.limit|quota|\b429\b/i.test(stderr + stdout)) reject(new Error('Tirion subscription rate limited; retry after reset'));
       else reject(new Error(`Tirion CLI did not complete (code ${String(error.code ?? error.signal ?? 'unknown')}); inspect sign-in and CLI availability`));

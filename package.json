@@ -4,12 +4,16 @@
   "type": "module",
   "description": "Autonomous reliability engineering platform powered by Tirion, Omega, and SonarQube",
   "main": "dist/src/index.js",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "clean": "node scripts/clean.mjs",
     "build": "npm run clean && tsc",
     "start": "node dist/src/index.js",
-    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+    "test": "npm run build && npm run test:built",
+    "test:built": "node --test \"dist/tests/*.test.js\"",
+    "test:coverage": "npm run build && mcr --config monocart.config.mjs -- node --test \"dist/tests/*.test.js\""
   },
   "keywords": [
     "omega",
@@ -22,11 +26,12 @@
   "license": "MIT",
   "dependencies": {
     "@future-agi/omega-core": "^1.0.0",
-    "@future-agi/omega-sdk": "^1.0.0",
-    "@future-agi/omega-memory": "^1.0.0"
+    "@future-agi/omega-memory": "^1.0.0",
+    "@future-agi/omega-sdk": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
+    "monocart-coverage-reports": "3.3.2",
     "typescript": "^5.3.3"
   }
 }

@@ -5,6 +5,7 @@
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],
     "outDir": "./dist",
+    "sourceMap": true,
     "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,

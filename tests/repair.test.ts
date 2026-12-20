@@ -13,6 +13,8 @@ import { planExperiment, type ExperimentExecution } from '../src/experiments.js'
 import { ingestRepository } from '../src/ingest.js';
 import { putPatch, verifyRepair } from '../src/repair-verification.js';
 import { repairWorkflow } from '../src/repair-workflow.js';
+import { evaluateQuality } from '../src/sonar.js';
+import type { QualityCheck } from '../src/sonar-scan.js';
 import { fixtureRepo, tempDir } from './fixture.js';
 
 async function seedMockJob(t: TestContext) {
@@ -82,6 +84,54 @@ test('mocked repair and verifier: reopening SQLite reuses the proposal and stops
     assert.equal(calls, 2);
     assert.equal(readFileSync(join(checkout, file), 'utf8'), original);
   } finally { reopened.close(); }
+});
+
+test('mocked quality stage resumes without repair calls, then hands a gate failure to the second proposal', { timeout: 60_000 }, async t => {
+  const { workspace, db, id, checkout, file } = await seedMockJob(t);
+  const source = readFileSync(join(checkout, file), 'utf8');
+  let proposals = 0;
+  let functional = 0;
+  let scans = 0;
+  const agent = async (prompt: string) => {
+    if (++proposals === 2) assert.match(prompt, /javascript:S1234/);
+    return `${source}\n// proposal ${proposals}`;
+  };
+  const verify = async () => { functional++; return { accepted: true, reason: 'mock functional pass' }; };
+  const scan: QualityCheck = async ({ quality, targetFile, save }) => {
+    scans++;
+    if (scans === 1) {
+      quality.baseline = { complete: true, analysisId: 'baseline-analysis', issues: { entries: [], complete: true } };
+      quality.patched.taskId = 'saved-task';
+      save();
+      return quality;
+    }
+    if (scans === 2) {
+      assert.equal(quality.patched.taskId, 'saved-task');
+      assert.equal(quality.baseline.analysisId, 'baseline-analysis');
+      quality.patched = { ...quality.patched, complete: true, analysisId: 'failed-analysis', gate: { status: 'ERROR', conditions: [] },
+        issues: { complete: true, entries: [{ key: 'new-issue', file: targetFile, rule: 'javascript:S1234', line: 1, type: 'CODE_SMELL' }] } };
+    } else {
+      quality.baseline = { complete: true, analysisId: 'second-baseline' };
+      quality.patched = { complete: true, analysisId: 'passed-analysis', gate: { status: 'OK', conditions: [] } };
+    }
+    return evaluateQuality(quality, targetFile);
+  };
+  const initial = new Checkpoints(db);
+  try { assert.equal((await repairWorkflow(initial, workspace, id, agent, verify, scan)).decision, 'pending'); }
+  finally { initial.close(); }
+  const resumed = new Checkpoints(db);
+  try {
+    const failed = await repairWorkflow(resumed, workspace, id, agent, verify, scan, true);
+    assert.equal(failed.decision, 'pending');
+    assert.equal(failed.attempts[0].quality?.status, 'failed');
+    assert.equal(proposals, 1);
+    const result = await repairWorkflow(resumed, workspace, id, agent, verify, scan);
+    assert.equal(result.decision, 'accepted');
+    assert.equal(result.attempts[1].quality?.patched.analysisId, 'passed-analysis');
+    assert.equal(proposals, 2);
+    assert.equal(functional, 2);
+    assert.equal(scans, 3);
+  } finally { resumed.close(); }
 });
 
 test('SQLite v2 upgrades to v3 without resetting existing runs', t => {

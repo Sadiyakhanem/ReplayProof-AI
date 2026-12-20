@@ -27,7 +27,7 @@ test('live Tirion subscription repairs only the generated vulnerable fixture', {
   const run = call(workspace, 'run', fixture.url);
   const initial = call(workspace, 'experiment', run.run.id);
   assert.equal(initial.job.validate.status, 'confirmed');
-  const result = call(workspace, 'repair', initial.job.id);
+  const result = callWithExit(workspace, [0, 1], 'repair', initial.job.id);
   assert.equal(result.status, 'verified');
   assert.equal(result.repository.commit, fixture.commit);
   const attempt = result.attempts.find((item: { verification?: { accepted: boolean } }) => item.verification?.accepted);
@@ -43,9 +43,13 @@ test('live Tirion subscription repairs only the generated vulnerable fixture', {
 });
 
 function call(workspace: string, ...args: string[]) {
+  return callWithExit(workspace, [0], ...args);
+}
+
+function callWithExit(workspace: string, expected: number[], ...args: string[]) {
   const result = spawnSync(process.execPath, [cli, ...args, '--workspace', workspace], { encoding: 'utf8', timeout: 180_000, windowsHide: true });
   if (result.error) throw result.error;
-  assert.equal(result.status, 0, result.stderr);
+  assert(result.status !== null && expected.includes(result.status), result.stderr);
   return JSON.parse(result.stdout);
 }
 

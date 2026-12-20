@@ -26,6 +26,9 @@ export async function putPatch(original: string, directory: string, commit: stri
   const diff = await git('diff', '--no-ext-diff', '--no-textconv', '--', file);
   if (!diff.startsWith(`diff --git a/${file} b/${file}\n`) && !diff.startsWith(`diff --git a/${file} b/${file}\r\n`)) throw new Error('No scoped Git diff produced');
   assertShareable(diff);
+  if (diff.split(/\r?\n/).some(line => /^\+(?!\+\+).*\b(?:NOSONAR|sonarignore|sonar-ignore)\b/i.test(line))) {
+    throw new Error('Patch adds a SonarQube suppression');
+  }
   return { checkout, diff };
 }
 

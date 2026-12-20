@@ -47,7 +47,7 @@ export function sonarClient(config: SonarConfig, fetcher: typeof fetch = fetch) 
     if (response.status === 401 || response.status === 403) throw new SonarError('authentication-or-permission');
     if (response.status === 429) {
       const raw = response.headers.get('retry-after');
-      const delay = raw && /^\d+$/.test(raw) ? Number(raw) * 1000 : raw ? Date.parse(raw) - Date.now() : NaN;
+      const delay = raw && /^\d+$/.test(raw) ? Number(raw) * 1000 : raw ? Date.parse(raw) - Date.now() : Number.NaN;
       throw new SonarError('rate-limited', Date.now() + (Number.isFinite(delay) ? Math.max(1000, delay) : 180_000));
     }
     if (!response.ok) throw new SonarError(response.status >= 500 ? 'service-unavailable' : `http-${response.status}`);

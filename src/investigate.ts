@@ -22,11 +22,15 @@ export interface InvestigationOperations {
   discover: typeof discoverTargets;
 }
 
+const defaultOperations: Readonly<InvestigationOperations> = {
+  ingest: ingestRepository, sandbox: probeSandbox, discover: discoverTargets,
+};
+
 export async function investigate(
   store: Checkpoints,
   workspace: string,
   id: string,
-  operations: InvestigationOperations = { ingest: ingestRepository, sandbox: probeSandbox, discover: discoverTargets },
+  operations: Readonly<InvestigationOperations> = defaultOperations,
 ) {
   if (!runIdPattern.test(id)) throw new Error('Invalid ReplayProof run ID');
   store.run(id);

@@ -6,11 +6,12 @@
     "lib": ["ES2022"],
     "outDir": "./dist",
     "sourceMap": true,
+    "allowJs": true,
     "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*", "tests/**/*"]
+  "include": ["src/**/*", "tests/**/*", "scripts/trusted-tools.mjs"]
 }

@@ -40,8 +40,9 @@ export async function executeExperiment(jobId: string, checkout: string, directo
       const state = await docker.volume(kind);
       const phases: ProcessEvidence[] = [];
       const violations = new Set<string>();
-      const incomplete = (reason: string): TrialEvidence => ({ phases, violations: [...violations].sort(), incomplete: reason });
-      const done = (): TrialEvidence => ({ phases, violations: [...violations].sort(), incomplete: null });
+      const trial = (incomplete: string | null): TrialEvidence => ({
+        phases, violations: [...violations].sort((left, right) => left.localeCompare(right, 'en')), incomplete,
+      });
       async function invoke(phase: string, args: string[], marker?: string) {
         const inspectOriginal = originalOracle && args[0] === 'inspect';
         const result = await docker.run({ phase, timeoutMs: spec.timeoutMs, marker,
@@ -57,26 +58,26 @@ export async function executeExperiment(jobId: string, checkout: string, directo
         return succeeded(result) ? readState(result.stdout) : null;
       }
       const empty = await inspect('inspect-initial');
-      if (!empty || !empty.valid || empty.seed !== 0 || empty.retry !== 0) return incomplete('invalid or nonempty initial state');
-      if (!succeeded(await apply('acknowledged-operation', 'seed'))) return incomplete('acknowledged operation did not succeed');
+      if (!empty || !empty.valid || empty.seed !== 0 || empty.retry !== 0) return trial('invalid or nonempty initial state');
+      if (!succeeded(await apply('acknowledged-operation', 'seed'))) return trial('acknowledged operation did not succeed');
       const before = await inspect('inspect-before-fault');
-      if (!before || !before.valid || before.seed !== 1 || before.retry !== 0) return incomplete('prior operation was not persisted exactly once');
+      if (!before || !before.valid || before.seed !== 1 || before.retry !== 0) return trial('prior operation was not persisted exactly once');
       if (kind === 'base') {
-        if (!succeeded(await apply('baseline-operation', 'retry')) || !succeeded(await apply('baseline-repeat', 'retry'))) return incomplete('baseline workload failed');
+        if (!succeeded(await apply('baseline-operation', 'retry')) || !succeeded(await apply('baseline-repeat', 'retry'))) return trial('baseline workload failed');
       } else {
         const killed = await apply('kill-at-durable-effect', 'retry', 'pause');
-        if (killed.stop !== 'injected-kill' || killed.exitCode !== 137) return incomplete(`fault was not observed as intended (${killed.stop}, ${killed.exitCode})`);
+        if (killed.stop !== 'injected-kill' || killed.exitCode !== 137) return trial(`fault was not observed as intended (${killed.stop}, ${killed.exitCode})`);
         const interrupted = await inspect('inspect-after-kill');
-        if (!interrupted) return incomplete('state adapter did not report after kill');
+        if (!interrupted) return trial('state adapter did not report after kill');
         for (const violation of check(interrupted, originalOracle ? 1 : null)) violations.add(violation);
         const retry = await apply('recovery-retry', 'retry');
-        if (retry.stop !== 'normal' || retry.exitCode >= 125) return incomplete('retry timed out or was terminated');
+        if (retry.stop !== 'normal' || retry.exitCode >= 125) return trial('retry timed out or was terminated');
         if (retry.exitCode !== 0) violations.add('recovery-process-failed');
       }
       const after = await inspect('inspect-final');
-      if (!after) return incomplete('state adapter did not report after recovery');
+      if (!after) return trial('state adapter did not report after recovery');
       for (const violation of check(after, 1)) violations.add(violation);
-      return done();
+      return trial(null);
     }
     evidence.baseline = await runTrial('base');
     if (!evidence.baseline.incomplete && !evidence.baseline.violations.length) {

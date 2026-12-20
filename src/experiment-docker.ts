@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { toolEnvironment, trustedTool } from '../scripts/trusted-tools.mjs';
 import { command } from './process.js';
 import { requireLocalDocker } from './sandbox.js';
 import { runIdPattern } from './checkpoints.js';
@@ -82,7 +83,10 @@ export class ExperimentDocker {
 }
 
 async function attach(id: string, options: { phase: string; marker?: string; timeoutMs: number }): Promise<ProcessEvidence> {
-  const child = spawn('docker', ['container', 'start', '--attach', id], { windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+  const tool = trustedTool('docker');
+  const child = spawn(tool.file, ['container', 'start', '--attach', id], {
+    env: toolEnvironment(tool, process.env), windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'],
+  });
   const control: { stop: ProcessEvidence['stop'] } = { stop: 'normal' };
   let killing: Promise<void> | undefined;
   let killAcknowledged = false;

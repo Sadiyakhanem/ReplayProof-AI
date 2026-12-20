@@ -100,7 +100,7 @@ export function discoverTargets(root: string): InvestigationReport {
         continue;
       }
       if (!sourceExtensions.has(extname(entry.name).toLowerCase())) continue;
-      if (/(?:^|\/)(?:tests?|spec|__tests__)\/|(?:^|\/)test_|(?:\.test|\.spec|_test)\.[^.]+$/i.test(relative)) {
+      if (/(?:(?:^|\/)(?:(?:tests?|spec|__tests__)\/|test_)|(?:\.test|\.spec|_test)\.[^.]+$)/i.test(relative)) {
         report.testFiles.push(relative);
       }
       const text = readText(path);

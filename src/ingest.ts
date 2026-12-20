@@ -29,22 +29,10 @@ export function repositoryRef(input: string): string {
   return input === 'HEAD' || commitPattern.test(input) ? input : `refs/heads/${branch}`;
 }
 
-function gitEnvironment(directory: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {
-    GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(directory, '.git', 'replayproof-no-global-config'),
-    GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1',
-  };
-  for (const name of ['PATH', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'TMPDIR']) {
-    const value = process.env[name];
-    if (value !== undefined) env[name] = value;
-  }
-  return env;
-}
-
 export async function verifyCheckout(directory: string, commit: string): Promise<void> {
   if (!commitPattern.test(commit)) throw new Error('Invalid pinned checkout commit');
   const git = (args: string[]) => command('git', ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=' + join(directory, '.git', 'replayproof-no-hooks'), ...args],
-    { cwd: directory, env: gitEnvironment(directory), timeout: 30_000 });
+    { cwd: directory, timeout: 30_000 });
   if (await git(['rev-parse', '--verify', 'HEAD^{commit}']) !== commit ||
       await git(['status', '--porcelain', '--untracked-files=all', '--ignored=matching']) !== '') {
     throw new Error('Managed checkout differs from its pinned commit');
@@ -65,7 +53,7 @@ export async function ingestRepository(options: {
     '-c', 'protocol.allow=never', '-c', `protocol.${protocol}.allow=always`,
     '-c', 'http.followRedirects=false', '-c', 'core.hooksPath=' + join(directory, '.git', 'replayproof-no-hooks'),
     ...args,
-  ], { cwd: directory, env: gitEnvironment(directory), timeout: 120_000 });
+  ], { cwd: directory, timeout: 120_000 });
   if (options.pinnedCommit !== null && !commitPattern.test(options.pinnedCommit)) {
     throw new Error('Checkpoint contains an invalid Git commit hash');
   }

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import type { TestContext } from 'node:test';
+import { isolatedGitEnvironment, trustedTool } from '../scripts/trusted-tools.mjs';
 
 export function tempDir(t: TestContext): string {
   const dir = mkdtempSync(join(tmpdir(), 'replayproof-'));
@@ -13,7 +14,10 @@ export function tempDir(t: TestContext): string {
 
 export function fixtureRepo(t: TestContext) {
   const directory = tempDir(t);
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: directory, encoding: 'utf8', windowsHide: true, timeout: 10_000 }).trim();
+  const tool = trustedTool('git');
+  const env = isolatedGitEnvironment(tool, directory);
+  const git = (...args: string[]) => execFileSync(tool.file, ['-c', 'core.hooksPath=.git/no-hooks', '-c', 'core.fsmonitor=false', ...args],
+    { cwd: directory, env, encoding: 'utf8', shell: false, windowsHide: true, timeout: 10_000 }).trim();
   git('init', '--quiet', '--initial-branch=main', '--template=');
   git('config', 'user.name', 'ReplayProof fixture');
   git('config', 'user.email', 'fixture@example.invalid');

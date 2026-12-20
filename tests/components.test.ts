@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { ingestRepository, repositoryRef, repositoryUrl } from '../src/ingest.js';
 import { command, type Command } from '../src/process.js';
 import { probeSandbox, sandboxImage } from '../src/sandbox.js';
@@ -52,6 +52,18 @@ test('discovery finds test metadata and candidate operations', t => {
   ]));
   assert(report.candidates.every(candidate => candidate.classification === 'candidate-risk' && candidate.path === 'app.js'));
   assert.deepEqual(report.confirmedBugs, []);
+});
+
+test('test-file detection respects path-segment and filename boundaries', t => {
+  const root = tempDir(t);
+  const tests = ['tests/helper.js', 'nested/spec/helper.js', '__tests__/helper.js', 'nested/test_probe.ts', 'test_root.py', 'nested/worker.SPEC.cjs', 'worker_test.py', 'worker.test.js'];
+  const unrelated = ['contest/helper.js', 'nested/specimen/helper.js', 'nested/attest_probe.ts', 'worker_test.extra.py', 'worker.test.js.txt'];
+  for (const file of [...tests, ...unrelated]) {
+    const path = join(root, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, '');
+  }
+  assert.deepEqual(new Set(discoverTargets(root).testFiles), new Set(tests));
 });
 
 test('discovery does not follow directory symlinks', t => {

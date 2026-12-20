@@ -76,6 +76,18 @@ test('mocked Sonar recovery retains saved IDs and honors rate limits; superseded
   assert.equal(scan.issues, undefined);
 });
 
+test('missing and malformed Retry-After values use fallback and past dates use the minimum delay', async () => {
+  for (const [header, delay] of [[undefined, 180_000], ['invalid date', 180_000], ['Thu, 01 Jan 1970 00:00:00 GMT', 1000]] as const) {
+    const start = Date.now();
+    const client = sonarClient(config, async () => new Response(null, {
+      status: 429, headers: header === undefined ? {} : { 'Retry-After': header },
+    }));
+    await assert.rejects(client.complete({ taskId: 'task-1' }, () => assert.fail('Rate-limited scan must not save')),
+      (error: unknown) => error instanceof SonarError && error.code === 'rate-limited' &&
+        error.retryAfter! >= start + delay && error.retryAfter! <= Date.now() + delay);
+  }
+});
+
 test('mocked authentication, timeout and absent gate never produce a pass', async () => {
   const scan: Scan = { taskId: 'task-1' };
   await assert.rejects(sonarClient(config, async () => new Response(config.token, { status: 401 })).complete(scan, () => {}), /authentication-or-permission/);

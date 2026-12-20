@@ -1,12 +1,12 @@
 import { execFile } from 'node:child_process';
+import { isolatedGitEnvironment, toolEnvironment, trustedTool } from '../scripts/trusted-tools.mjs';
 
 export interface CommandOptions {
   cwd?: string;
-  env?: NodeJS.ProcessEnv;
   timeout: number;
 }
 
-export type Command = (program: string, args: string[], options: CommandOptions) => Promise<string>;
+export type Command = (program: 'git' | 'docker', args: string[], options: CommandOptions) => Promise<string>;
 
 export function errorText(error: unknown): string {
   return (error instanceof Error ? error.message : String(error))
@@ -14,7 +14,9 @@ export function errorText(error: unknown): string {
 }
 
 export const command: Command = (program, args, options) => new Promise((resolve, reject) => {
-  execFile(program, args, { ...options, windowsHide: true, shell: false, maxBuffer: 1024 * 1024 },
+  const tool = trustedTool(program);
+  const env = program === 'git' ? isolatedGitEnvironment(tool, options.cwd ?? process.cwd()) : toolEnvironment(tool, process.env);
+  execFile(tool.file, args, { ...options, env, windowsHide: true, shell: false, maxBuffer: 1024 * 1024 },
     (error, stdout, stderr) => {
       if (!error) {
         resolve(stdout.trim());

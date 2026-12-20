@@ -72,6 +72,21 @@ node dist/src/index.js replay $($bad.run.id)
 
 The default job ID from `experiment` is the Milestone 1 run ID. `replay` prints a separate job ID. Run `npm test` after preloading both Docker images to include live defect, correction, timeout, and recovery checks.
 
+## Milestone 3: isolated repair verification
+
+The repair workflow consumes a confirmed experiment, records each proposal and Git diff, and verifies a single source-file change in a separate checkout. It runs the discovered Node tests on the original and patched code and repeats the fault twice on fresh state. During repair trials, the original, unpatched adapter reads the persisted state. The report records which checks passed; it does not prove behavior the tests or invariant do not cover.
+
+To run the local demonstration and suite without invoking Tirion or any model provider, preload both Docker images listed above, then run in PowerShell:
+
+```powershell
+$env:REPLAYPROOF_LIVE_REPAIR = '0'
+npm.cmd test
+```
+
+The `real Docker verifier` test generates only a vulnerable repository for its repair demonstration. It tries a regression and a known test patch; neither is model output. The separate `mocked repair and verifier` test exercises resuming from a saved proposal and the two-proposal limit without Docker or a model. The full suite also runs the Milestone 2 controlled fixtures.
+
+Use `npm start -- repair-status <experiment-job-id>` to inspect a saved repair report in the same workspace. `npm start -- repair <experiment-job-id>` may invoke Tirion, so it is not part of the local demonstration. A previous live run succeeded on an older fixture that exposed a prewritten correction switch. It is not evidence of live repair on the current hint-free fixture.
+
 ## Limits
 
 - No private-repository authentication, tag selection, submodule or Git LFS checkout, or full Git history. HTTPS redirects are disabled. Availability of a commit requested directly by hash depends on the Git server.

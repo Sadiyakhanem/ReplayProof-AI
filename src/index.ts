@@ -14,6 +14,8 @@ const usage = `Usage:
   npm start -- replay <experiment-job-id> [--workspace <directory>]
   npm start -- experiment-resume <experiment-job-id> [--workspace <directory>]
   npm start -- experiment-status <experiment-job-id> [--workspace <directory>]
+  npm start -- repair <experiment-job-id> [--workspace <directory>]
+  npm start -- repair-status <experiment-job-id> [--workspace <directory>]
 
 Repositories: credential-free HTTPS URLs or explicit local file:// URLs.
 Default workspace: ./data/replayproof`;
@@ -25,7 +27,7 @@ function parseCli(args: string[]) {
   });
   if (values.help) return null;
   const [operation, subject] = positionals;
-  const commands = ['run', 'resume', 'status', 'experiment', 'replay', 'experiment-resume', 'experiment-status'] as const;
+  const commands = ['run', 'resume', 'status', 'experiment', 'replay', 'experiment-resume', 'experiment-status', 'repair', 'repair-status'] as const;
   const command = commands.find(name => name === operation);
   if (positionals.length !== 2 || !command) throw new Error('Expected a command and one repository URL or run ID');
   for (const name of ['workspace', 'ref']) {
@@ -62,6 +64,13 @@ async function main() {
       store.create(id, options.url, options.ref);
     } else {
       id = options.id;
+    }
+    if (options.operation === 'repair' || options.operation === 'repair-status') {
+      const repair = await import('./repair-workflow.js');
+      const value = options.operation === 'repair' ? await repair.repairWorkflow(store, options.workspace, id) : repair.repairReport(store, id);
+      console.log(JSON.stringify(value, null, 2));
+      if (options.operation === 'repair' && value.status !== 'verified') process.exitCode = 1;
+      return;
     }
     if (options.operation === 'experiment' || options.operation === 'replay' || options.operation.startsWith('experiment-')) {
       const experimental = await import('./experiment-workflow.js');

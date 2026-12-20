@@ -25,7 +25,7 @@ function check(state: State, retry: number | null): string[] {
 
 const succeeded = (result: ProcessEvidence) => result.stop === 'normal' && result.exitCode === 0;
 
-export async function executeExperiment(jobId: string, checkout: string, directory: string, spec: ExperimentDefinition, pinnedImage?: string, pin?: (id: string) => void): Promise<ExperimentExecution> {
+export async function executeExperiment(jobId: string, checkout: string, directory: string, spec: ExperimentDefinition, pinnedImage?: string, pin?: (id: string) => void, originalOracle?: string): Promise<ExperimentExecution> {
   const imageId = await nodeImage(pinnedImage);
   pin?.(imageId);
   const docker = new ExperimentDocker(jobId, imageId);
@@ -43,9 +43,10 @@ export async function executeExperiment(jobId: string, checkout: string, directo
       const incomplete = (reason: string): TrialEvidence => ({ phases, violations: [...violations].sort(), incomplete: reason });
       const done = (): TrialEvidence => ({ phases, violations: [...violations].sort(), incomplete: null });
       async function invoke(phase: string, args: string[], marker?: string) {
+        const inspectOriginal = originalOracle && args[0] === 'inspect';
         const result = await docker.run({ phase, timeoutMs: spec.timeoutMs, marker,
-          args: ['--', `/repo/${spec.workload.entry}`, ...args], nodePath: '/deps/deps/node_modules',
-          mounts: [checkoutBind, `type=volume,source=${deps},target=/deps,readonly`, `type=volume,source=${state},target=/home/node`],
+          args: ['--', `${inspectOriginal ? '/input' : '/repo'}/${spec.workload.entry}`, ...args], nodePath: '/deps/deps/node_modules',
+          mounts: [inspectOriginal ? checkedBind(originalOracle, '/input') : checkoutBind, `type=volume,source=${deps},target=/deps,readonly`, `type=volume,source=${state},target=/home/node`],
         });
         phases.push(result);
         return result;
@@ -67,7 +68,7 @@ export async function executeExperiment(jobId: string, checkout: string, directo
         if (killed.stop !== 'injected-kill' || killed.exitCode !== 137) return incomplete(`fault was not observed as intended (${killed.stop}, ${killed.exitCode})`);
         const interrupted = await inspect('inspect-after-kill');
         if (!interrupted) return incomplete('state adapter did not report after kill');
-        for (const violation of check(interrupted, null)) violations.add(violation);
+        for (const violation of check(interrupted, originalOracle ? 1 : null)) violations.add(violation);
         const retry = await apply('recovery-retry', 'retry');
         if (retry.stop !== 'normal' || retry.exitCode >= 125) return incomplete('retry timed out or was terminated');
         if (retry.exitCode !== 0) violations.add('recovery-process-failed');

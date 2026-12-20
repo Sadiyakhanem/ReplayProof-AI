@@ -13,9 +13,35 @@ import { ExperimentDocker, nodeImage } from '../src/experiment-docker.js';
 import { installationMetadata } from '../src/experiment-dependencies.js';
 import { classify, planExperiment, type ExperimentExecution } from '../src/experiments.js';
 import { command } from '../src/process.js';
+import { repairPrompt } from '../src/repair-agent.js';
 import { fixtureRepo, tempDir } from './fixture.js';
 
 const cli = fileURLToPath(new URL('../src/index.js', import.meta.url));
+test('live Tirion subscription repairs only the generated vulnerable fixture', { skip: process.env.REPLAYPROOF_LIVE_REPAIR !== '1', timeout: 240_000 }, async t => {
+  assert(await requireImages(t), 'Live demonstration requires both Docker images');
+  const script = fileURLToPath(new URL('../../scripts/crash-fixture.mjs', import.meta.url));
+  const generated = spawnSync(process.execPath, [script, 'vulnerable'], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  assert.equal(generated.status, 0, generated.stderr);
+  const fixture = JSON.parse(generated.stdout);
+  const workspace = tempDir(t);
+  const run = call(workspace, 'run', fixture.url);
+  const initial = call(workspace, 'experiment', run.run.id);
+  assert.equal(initial.job.validate.status, 'confirmed');
+  const result = call(workspace, 'repair', initial.job.id);
+  assert.equal(result.status, 'verified');
+  assert.equal(result.repository.commit, fixture.commit);
+  const attempt = result.attempts.find((item: { verification?: { accepted: boolean } }) => item.verification?.accepted);
+  assert.equal(attempt.verification.testBefore.exitCode, 0);
+  assert.equal(attempt.verification.testAfter.exitCode, 0);
+  assert(!attempt.prompt.includes('useSeparateAcknowledgement'));
+  assert(!attempt.prompt.includes('__REPLAYPROOF_LEDGER__'));
+  const before = initial.job.execute.evidence.trials.map((trial: { phases: { stdout: string }[] }) => trial.phases.at(-1)?.stdout.trim());
+  const after = attempt.verification.evidence.trials.map((trial: { phases: { stdout: string }[] }) => trial.phases.at(-1)?.stdout.trim());
+  assert(before.every((line: string) => line.includes('"retry":2')));
+  assert(after.every((line: string) => line.includes('"retry":1')));
+  t.diagnostic(`LIVE TIRION: commit ${fixture.commit}; generation ${attempt.generationMs}ms; verification ${attempt.verificationMs}ms; tests 0 -> 0; ${before.join(' | ')} -> ${after.join(' | ')}\n${attempt.diff}`);
+});
+
 function call(workspace: string, ...args: string[]) {
   const result = spawnSync(process.execPath, [cli, ...args, '--workspace', workspace], { encoding: 'utf8', timeout: 180_000, windowsHide: true });
   if (result.error) throw result.error;
@@ -64,6 +90,10 @@ test('dependency preparation rejects unlocked and non-registry package sources',
   assert.throws(() => installationMetadata(root), /integrity-locked/);
 });
 
+test('repair input rejects credential-like material before it can be persisted or sent', () => {
+  assert.throws(() => repairPrompt({ file: 'workload.cjs', source: '-----BEGIN PRIVATE KEY-----', commit: 'fixture', evidence: null, previous: null }), /Credential-like/);
+});
+
 test('classification rejects baseline failures, timeouts and non-reproduced violations', () => {
   const evidence: ExperimentExecution = { imageId: 'fixture', preparation: { phase: 'prepare', exitCode: 0, stop: 'normal', stdout: '', stderr: '' },
     baseline: { phases: [], violations: [], incomplete: null }, trials: [
@@ -87,7 +117,7 @@ test('SQLite migrates a v1 ledger without dropping Milestone 1 runs', t => {
   created.create(id, 'https://example.invalid/repo', 'HEAD');
   created.close();
   const old = new DatabaseSync(path);
-  old.exec('DROP TABLE experiment_omega; DROP TABLE experiment_attempts; DROP TABLE experiment_jobs; PRAGMA user_version=1;');
+  old.exec('DROP TABLE repair_jobs; DROP TABLE experiment_omega; DROP TABLE experiment_attempts; DROP TABLE experiment_jobs; PRAGMA user_version=1;');
   old.close();
   const upgraded = new Checkpoints(path);
   try {

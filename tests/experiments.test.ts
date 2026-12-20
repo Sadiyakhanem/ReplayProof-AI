@@ -9,10 +9,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { Checkpoints } from '../src/checkpoints.js';
 import { discoverTargets } from '../src/discovery.js';
-import { ExperimentDocker, nodeImage } from '../src/experiment-docker.js';
+import { ExperimentDocker, inspectExitStatus, nodeImage } from '../src/experiment-docker.js';
 import { installationMetadata } from '../src/experiment-dependencies.js';
 import { classify, planExperiment, type ExperimentExecution } from '../src/experiments.js';
-import { command } from '../src/process.js';
+import { command, CommandTimeout } from '../src/process.js';
 import { repairPrompt } from '../src/repair-agent.js';
 import { fixtureRepo, tempDir } from './fixture.js';
 
@@ -129,6 +129,30 @@ test('SQLite migrates a v1 ledger without dropping Milestone 1 runs', t => {
     upgraded.experiments.create(id, id, null);
     assert.equal(upgraded.experiments.get(id).status, 'pending');
   } finally { upgraded.close(); }
+});
+
+test('Docker exit status retries only one timed-out read of the same container', async () => {
+  const id = 'a'.repeat(64);
+  let reads = 0;
+  const timeout = new CommandTimeout('Docker inspect timed out');
+  assert.equal(await inspectExitStatus(id, async (program, args, options) => {
+    assert.equal(program, 'docker');
+    assert.deepEqual(args, ['inspect', '--format', '{{.State.Status}} {{.State.ExitCode}}', id]);
+    assert.equal(options.timeout, 10_000);
+    if (++reads === 1) throw timeout;
+    return 'exited 137';
+  }), 'exited 137');
+  assert.equal(reads, 2);
+
+  reads = 0;
+  await assert.rejects(inspectExitStatus(id, async () => { reads++; throw timeout; }), error => error === timeout);
+  assert.equal(reads, 2);
+
+  for (const failure of [new Error('Permission denied'), new Error('Output limit exceeded')]) {
+    reads = 0;
+    await assert.rejects(inspectExitStatus(id, async () => { reads++; throw failure; }), error => error === failure);
+    assert.equal(reads, 1);
+  }
 });
 
 test('real Docker process timeout is recorded, not mistaken for injected termination', { timeout: 30_000 }, async t => {

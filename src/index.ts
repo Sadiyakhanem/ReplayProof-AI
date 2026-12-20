@@ -17,6 +17,11 @@ const usage = `Usage:
   npm start -- repair <experiment-job-id> [--workspace <directory>]
   npm start -- repair-status <experiment-job-id> [--workspace <directory>]
   npm start -- quality <experiment-job-id> [--workspace <directory>]
+  npm start -- m5 <public-github-url> [--ref <branch-or-full-commit>] [--workspace <directory>]
+  npm start -- m5-resume <run-id> [--workspace <directory>]
+  npm start -- m5-status <run-id> [--workspace <directory>]
+  npm start -- m5-campaign <plan.json> [--workspace <directory>]
+  npm start -- m5-campaign-status [--workspace <directory>]
 
 Repositories: credential-free HTTPS URLs or explicit local file:// URLs.
 Default workspace: ./data/replayproof`;
@@ -28,18 +33,21 @@ function parseCli(args: string[]) {
   });
   if (values.help) return null;
   const [operation, subject] = positionals;
-  const commands = ['run', 'resume', 'status', 'experiment', 'replay', 'experiment-resume', 'experiment-status', 'repair', 'repair-status', 'quality'] as const;
+  const commands = ['run', 'resume', 'status', 'experiment', 'replay', 'experiment-resume', 'experiment-status', 'repair', 'repair-status', 'quality',
+    'm5', 'm5-resume', 'm5-status', 'm5-campaign', 'm5-campaign-status'] as const;
   const command = commands.find(name => name === operation);
-  if (positionals.length !== 2 || !command) throw new Error('Expected a command and one repository URL or run ID');
+  if (!command || positionals.length !== (command === 'm5-campaign-status' ? 1 : 2)) throw new Error('Unexpected command or argument count');
   for (const name of ['workspace', 'ref']) {
     if (tokens.filter(token => token.kind === 'option' && token.name === name).length > 1) throw new Error(`Duplicate --${name}`);
   }
-  if (operation !== 'run' && values.ref !== undefined) throw new Error('--ref is only valid with run');
+  if (command !== 'run' && command !== 'm5' && values.ref !== undefined) throw new Error('--ref is only valid with run or m5');
   if (values.workspace === '') throw new Error('--workspace must not be empty');
   const workspace = resolve(values.workspace ?? './data/replayproof');
-  if (operation === 'run') return { operation, workspace, url: repositoryUrl(subject), ref: repositoryRef(values.ref ?? 'HEAD') } as const;
+  if (command === 'run') return { operation: command, workspace, url: repositoryUrl(subject), ref: repositoryRef(values.ref ?? 'HEAD') } as const;
+  if (command === 'm5') return { operation: command, workspace, url: repositoryUrl(subject), ref: repositoryRef(values.ref ?? 'HEAD') } as const;
+  if (command === 'm5-campaign') return { operation: command, workspace, plan: resolve(subject) } as const;
+  if (command === 'm5-campaign-status') return { operation: command, workspace } as const;
   if (!runIdPattern.test(subject)) throw new Error('Expected a ReplayProof run ID');
-  if (command === 'run') throw new Error('Expected a repository URL');
   return { operation: command, workspace, id: subject } as const;
 }
 
@@ -56,9 +64,20 @@ async function main() {
   let store: Checkpoints | undefined;
   try {
     const database = join(options.workspace, 'checkpoints.sqlite');
-    if (options.operation === 'run') mkdirSync(options.workspace, { recursive: true, mode: 0o700 });
+    if (options.operation === 'run' || options.operation === 'm5' || options.operation === 'm5-campaign') mkdirSync(options.workspace, { recursive: true, mode: 0o700 });
     else if (!existsSync(database)) throw new Error(`No checkpoint database exists at ${database}`);
     store = new Checkpoints(database);
+    if (options.operation === 'm5-campaign-status') {
+      const { readM5Campaign } = await import('./m5-cli.js');
+      console.log(JSON.stringify(readM5Campaign(store, options.workspace), null, 2));
+      return;
+    }
+    if (options.operation === 'm5' || options.operation === 'm5-resume' || options.operation === 'm5-status' || options.operation === 'm5-campaign') {
+      const { runM5Cli } = await import('./m5-cli.js');
+      if (options.operation === 'm5' || options.operation === 'm5-campaign') console.log(JSON.stringify(await runM5Cli(store, options), null, 2));
+      else console.log(JSON.stringify(await runM5Cli(store, { operation: options.operation, id: options.id, workspace: options.workspace }), null, 2));
+      return;
+    }
     let id: string;
     if (options.operation === 'run') {
       id = randomUUID();

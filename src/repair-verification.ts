@@ -9,9 +9,10 @@ import { executeExperiment } from './experiment-runner.js';
 import { classify, type ExperimentDefinition } from './experiments.js';
 import { assertShareable, repairSource } from './repair-agent.js';
 
-export async function putPatch(original: string, directory: string, commit: string, file: string, replacement: string) {
+export async function putPatch(original: string, directory: string, commit: string, file: string, replacement: string,
+  options: { readSource?: typeof repairSource; exactDiff?: boolean } = {}) {
   assertShareable(replacement);
-  const source = repairSource(original, file);
+  const source = (options.readSource ?? repairSource)(original, file);
   if (replacement === source || !replacement.trim() || replacement.includes('\0') || Buffer.byteLength(replacement) > 24 * 1024) {
     throw new Error('Replacement is empty, unchanged, binary, or oversized');
   }
@@ -21,9 +22,10 @@ export async function putPatch(original: string, directory: string, commit: stri
   const checkout = join(directory, 'checkout');
   await ingestRepository({ url: pathToFileURL(original).href, ref: commit, directory: checkout, pinnedCommit: commit, pin: () => {} });
   writeFileSync(join(checkout, file), replacement, 'utf8');
-  const git = (...args: string[]) => command('git', ['-c', 'core.fsmonitor=false', '-c', 'core.safecrlf=false', ...args], { cwd: checkout, timeout: 10_000 });
-  if (await git('status', '--porcelain', '--untracked-files=all') !== `M ${file}`) throw new Error('Patch changed paths outside the repair target');
-  const diff = await git('diff', '--no-ext-diff', '--no-textconv', '--', file);
+  const git = (args: string[], preserveOutput = false) => command('git', ['-c', 'core.fsmonitor=false', '-c', 'core.safecrlf=false', ...args],
+    { cwd: checkout, timeout: 10_000, preserveOutput });
+  if (await git(['status', '--porcelain', '--untracked-files=all']) !== `M ${file}`) throw new Error('Patch changed paths outside the repair target');
+  const diff = await git(['diff', '--no-ext-diff', '--no-textconv', '--', file], options.exactDiff);
   if (!diff.startsWith(`diff --git a/${file} b/${file}\n`) && !diff.startsWith(`diff --git a/${file} b/${file}\r\n`)) throw new Error('No scoped Git diff produced');
   assertShareable(diff);
   if (diff.split(/\r?\n/).some(line => /^\+(?!\+\+).*\b(?:NOSONAR|sonarignore|sonar-ignore)\b/i.test(line))) {

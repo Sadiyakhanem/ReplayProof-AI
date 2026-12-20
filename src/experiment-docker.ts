@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { toolEnvironment, trustedTool } from '../scripts/trusted-tools.mjs';
-import { command } from './process.js';
+import { command, CommandTimeout, type Command } from './process.js';
 import { requireLocalDocker } from './sandbox.js';
 import { runIdPattern } from './checkpoints.js';
 import type { ProcessEvidence } from './experiments.js';
@@ -60,7 +60,8 @@ export class ExperimentDocker {
 
   async run(options: {
     phase: string; args: string[]; mounts: string[]; nodePath?: string; onlinePreparation?: boolean;
-    marker?: string; timeoutMs: number;
+    marker?: string; timeoutMs: number; workdir?: '/repo';
+    dialogue?: (line: string, reply: (message: string) => void) => void;
   }): Promise<ProcessEvidence> {
     const id = await docker([
       'container', 'create', '--pull=never', '--name', `${this.prefix}work`, '--label', this.label,
@@ -70,7 +71,9 @@ export class ExperimentDocker {
       '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=16m', '--log-driver=local', '--log-opt', 'max-size=1m',
       '--log-opt', 'max-file=1', '--log-opt', 'compress=false', '--env', 'HOME=/home/node', ...proxyFlags,
       ...(options.nodePath ? ['--env', `NODE_PATH=${options.nodePath}`] : []),
+      ...(options.workdir ? ['--workdir', options.workdir] : []),
       ...options.mounts.flatMap(mount => ['--mount', mount]),
+      ...(options.dialogue ? ['--interactive'] : []),
       '--entrypoint', '/usr/local/bin/node', this.image, ...options.args,
     ]);
     if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('Invalid Docker container ID');
@@ -82,11 +85,27 @@ export class ExperimentDocker {
   }
 }
 
-async function attach(id: string, options: { phase: string; marker?: string; timeoutMs: number }): Promise<ProcessEvidence> {
+export async function inspectExitStatus(id: string, run: Command = command): Promise<string> {
+  if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('Invalid Docker container ID');
+  const inspect = () => run('docker', ['inspect', '--format', '{{.State.Status}} {{.State.ExitCode}}', id], { timeout: 10_000 });
+  try { return await inspect(); }
+  catch (error) {
+    if (!(error instanceof CommandTimeout)) throw error;
+    // Retry only the read, never container start or fault injection.
+    return inspect();
+  }
+}
+
+async function attach(id: string, options: { phase: string; marker?: string; timeoutMs: number;
+  dialogue?: (line: string, reply: (message: string) => void) => void }): Promise<ProcessEvidence> {
   const tool = trustedTool('docker');
-  const child = spawn(tool.file, ['container', 'start', '--attach', id], {
-    env: toolEnvironment(tool, process.env), windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'],
+  const child = spawn(tool.file, ['container', 'start', '--attach', ...(options.dialogue ? ['--interactive'] : []), id], {
+    env: toolEnvironment(tool, process.env), windowsHide: true, shell: false, stdio: [options.dialogue ? 'pipe' : 'ignore', 'pipe', 'pipe'],
   });
+  if (!child.stdout || !child.stderr) {
+    child.kill();
+    throw new Error('Docker attach did not provide output streams');
+  }
   const control: { stop: ProcessEvidence['stop'] } = { stop: 'normal' };
   let killing: Promise<void> | undefined;
   let killAcknowledged = false;
@@ -94,6 +113,10 @@ async function attach(id: string, options: { phase: string; marker?: string; tim
     if (control.stop !== 'normal') return;
     control.stop = reason;
     killing = docker(['container', 'kill', '--signal=KILL', id], 5_000).then(() => { killAcknowledged = true; }, () => { child.kill(); });
+  };
+  child.stdin?.on('error', () => {});
+  const reply = (message: string) => {
+    if (control.stop === 'normal' && child.stdin?.writable) child.stdin.write(`${message}\n`);
   };
   const stdout: Buffer[] = [];
   const stderr: Buffer[] = [];
@@ -104,10 +127,11 @@ async function attach(id: string, options: { phase: string; marker?: string; tim
     if (remaining > 0) target.push(chunk.subarray(0, remaining));
     used += chunk.length;
     if (used > maxLogBytes) terminate('output-limit');
-    if (target === stdout && options.marker && control.stop === 'normal') {
+    if (target === stdout && (options.marker || options.dialogue) && control.stop === 'normal') {
       const lines = (partial + chunk.toString('utf8')).split('\n');
       partial = lines.pop() ?? '';
-      if (lines.some(line => line.trimEnd() === options.marker)) terminate('injected-kill');
+      if (options.marker && lines.some(line => line.trimEnd() === options.marker)) terminate('injected-kill');
+      if (options.dialogue) for (const line of lines) options.dialogue(line.replace(/\r$/, ''), reply);
     }
   }
   child.stdout.on('data', chunk => collect(stdout, chunk));
@@ -122,7 +146,7 @@ async function attach(id: string, options: { phase: string; marker?: string; tim
     await killing;
     const { stop } = control;
     if (stop === 'injected-kill' && !killAcknowledged) throw new Error('Docker did not acknowledge the fault injection');
-    const details = await docker(['inspect', '--format', '{{.State.Status}} {{.State.ExitCode}}', id]);
+    const details = await inspectExitStatus(id);
     const match = /^exited (\d+)$/.exec(details);
     if (!match && stop === 'normal') {
       const diagnostic = Buffer.concat(stderr).toString('utf8').trim().slice(0, 2000);

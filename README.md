@@ -36,9 +36,46 @@ For machine-readable stdout, invoke `node dist/src/index.js` with the same argum
 
 The public `@future-agi/omega-core/workflow` graph validator and `AgentWorkflowRunner` execute the three tools, and the synchronous checkpoint hook records Omega checkpoint identifiers, phases, and times. ReplayProof's SQLite database owns application recovery: it records repository metadata, steps, attempts, failures, and the report. `resume` runs the graph again but skips actions already committed as successful. A per-run SQLite lock prevents concurrent execution, and an interrupted attempt is recorded before retry. Unrecognized or corrupt checkpoint data is rejected, not replaced. Per-run JSONL progress logs live alongside the checkout under `runs/<run-id>/`.
 
+## Milestone 2: executable crash consistency experiments
+
+Experiments are **explicitly opt-in** after a successful Milestone 1 investigation. A static candidate alone never selects a command to run. The first supported experiment checks that a previously acknowledged operation survives and that retry after a process interruption applies an operation exactly once.
+
+```text
+docker pull node:22-alpine
+npm start -- experiment <run-id> [--workspace <directory>]
+npm start -- experiment-status <experiment-job-id> [--workspace <directory>]
+npm start -- experiment-resume <experiment-job-id> [--workspace <directory>]
+npm start -- replay <experiment-job-id> [--workspace <directory>]
+```
+
+A supported repository declares a root `replayproof.experiment.json` with `{"version":1,"entry":"workload.cjs","timeoutMs":12000}`. The root CommonJS entry must match a discovered persistence, retry, or state-change candidate. The planner includes the candidate lines, hypothesis, workload, invariant, timeout, and an executable replay argv array in the report. Other candidates remain unsupported.
+
+The adapter writes durable state only under `$HOME` in its disposable Docker volume. It accepts `apply seed normal`, `apply retry normal`, `apply retry pause`, and `inspect`. In pause mode it emits `REPLAYPROOF_READY` on its own stdout line **after** the intended durable effect, then blocks before acknowledging the operation. `inspect` emits one line such as `REPLAYPROOF_STATE {"valid":true,"seed":1,"retry":1}`. Use an adapter that observes actual persisted effects; it is the application's invariant oracle.
+
+ReplayProof runs a normal repeat as a baseline, then two independent fault trials. Docker kills the process at the marker; exit `137` is expected only when Docker acknowledged that injection. The restart uses the same trial volume and a fresh container. Only matching invariant violations in both trials after a passing baseline are `confirmed`; timeouts or an unusable baseline are `inconclusive`, and differing trials are `not-reproduced`. The JSON report retains exit codes, capped output, stage attempts, pinned repository and image identities, and replay arguments. `replay` creates a fresh job using the pinned image and original plan. A completed verdict is reported in JSON, not as a CLI transport failure.
+
+Dependency preparation is separate: a fresh preparation container invokes `npm ci --ignore-scripts` on validated metadata, not on the checkout. Dependency-free workloads prepare offline. Exact production dependencies can use integrity-locked npm registry tarballs in a v3 lockfile; only the preparation container gets a network. Workload containers have no network, run non-root with a read-only repo and dependency mount, and receive only a disposable writable state volume. Omega executes the native plan, execute, and validate graph; the SQLite ledger persists each stage. Resume discards owned abandoned Docker resources and retries an interrupted execution from clean state.
+
+### Controlled Windows validation fixtures
+
+These fixtures are intentionally constructed examples, **not real-world findings**. The first writes an effect before an independent acknowledgement and can duplicate the effect on recovery. The correction deduplicates using the durable effects log itself. The generator creates new repositories under `data/fixtures/` and refuses to overwrite them.
+
+```powershell
+$faulty = node scripts/crash-fixture.mjs vulnerable | ConvertFrom-Json
+$fixed = node scripts/crash-fixture.mjs corrected | ConvertFrom-Json
+$bad = node dist/src/index.js run $faulty.url | ConvertFrom-Json
+$good = node dist/src/index.js run $fixed.url | ConvertFrom-Json
+node dist/src/index.js experiment $($bad.run.id)
+node dist/src/index.js experiment $($good.run.id)
+node dist/src/index.js replay $($bad.run.id)
+```
+
+The default job ID from `experiment` is the Milestone 1 run ID. `replay` prints a separate job ID. Run `npm test` after preloading both Docker images to include live defect, correction, timeout, and recovery checks.
+
 ## Limits
 
 - No private-repository authentication, tag selection, submodule or Git LFS checkout, or full Git history. HTTPS redirects are disabled. Availability of a commit requested directly by hash depends on the Git server.
-- No target tests, installs, build commands, or other repository code are executed. Static discovery can miss operations and can flag comments or false positives. Non-Node manifests are identified, but their test commands are not inferred.
-- A hard stop can leave a labelled container until the next retry, or a private `.ingest-*` staging directory. After verifying no run or Git child is active, an operator can remove abandoned staging directories. Do not delete the main SQLite database to resolve a corruption error; retain it for recovery or inspection.
-- No dashboard, SonarQube integration, or provider calls in Milestone 1.
+- Static discovery can miss operations and flag false positives; non-Node test commands are not inferred. Milestone 1 does not execute target code. Milestone 2 runs only the opt-in adapter, not arbitrary package scripts, install hooks, or whole repository suites.
+- Milestone 2 currently exercises one fault pattern; it does not discover synchronization points automatically, prove an adapter truthful, or provide a total disk quota for disposable Docker volumes. Keep the workspace on a trusted local filesystem.
+- A hard stop can leave labelled Docker resources until retry or a private `.ingest-*` or preparation directory. After verifying no worker is active, an operator can remove abandoned staging directories. Retain the main SQLite database to inspect or recover corruption.
+- No dashboard, SonarQube integration, or model calls.

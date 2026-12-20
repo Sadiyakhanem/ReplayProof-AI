@@ -41,6 +41,16 @@ function gitEnvironment(directory: string): NodeJS.ProcessEnv {
   return env;
 }
 
+export async function verifyCheckout(directory: string, commit: string): Promise<void> {
+  if (!commitPattern.test(commit)) throw new Error('Invalid pinned checkout commit');
+  const git = (args: string[]) => command('git', ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=' + join(directory, '.git', 'replayproof-no-hooks'), ...args],
+    { cwd: directory, env: gitEnvironment(directory), timeout: 30_000 });
+  if (await git(['rev-parse', '--verify', 'HEAD^{commit}']) !== commit ||
+      await git(['status', '--porcelain', '--untracked-files=all', '--ignored=matching']) !== '') {
+    throw new Error('Managed checkout differs from its pinned commit');
+  }
+}
+
 export async function ingestRepository(options: {
   url: string;
   ref: string;

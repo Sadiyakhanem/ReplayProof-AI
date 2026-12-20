@@ -3,11 +3,8 @@ import { command, type Command } from './process.js';
 export const sandboxImage = 'alpine:3.22';
 const ownerLabel = 'com.replayproof.run';
 
-export async function probeSandbox(runId: string, checkout: string, run: Command = command): Promise<void> {
-  if (!/^[a-f0-9-]{36}$/.test(runId) || /[,"\r\n]/.test(checkout)) {
-    throw new Error('Invalid Docker run ID or checkout path (commas and quotes are unsupported)');
-  }
-  const docker = (args: string[], timeout = 10_000) => run('docker', args, { timeout });
+export async function requireLocalDocker(run: Command = command): Promise<void> {
+  const docker = (args: string[]) => run('docker', args, { timeout: 10_000 });
   let engine: string;
   try {
     const endpoint = !process.env.DOCKER_CONTEXT && process.env.DOCKER_HOST
@@ -21,7 +18,14 @@ export async function probeSandbox(runId: string, checkout: string, run: Command
     throw new Error(`Docker is unavailable; start Docker Desktop or a local Linux engine. ${String(cause)}`, { cause });
   }
   if (engine !== 'linux') throw new Error('ReplayProof requires Docker in Linux container mode');
+}
 
+export async function probeSandbox(runId: string, checkout: string, run: Command = command): Promise<void> {
+  if (!/^[a-f0-9-]{36}$/.test(runId) || /[,"\r\n]/.test(checkout)) {
+    throw new Error('Invalid Docker run ID or checkout path (commas and quotes are unsupported)');
+  }
+  await requireLocalDocker(run);
+  const docker = (args: string[], timeout = 10_000) => run('docker', args, { timeout });
   const name = `replayproof-${runId}`;
   const ownership = `${ownerLabel}=${runId}`;
   async function cleanOwnedContainer(): Promise<void> {

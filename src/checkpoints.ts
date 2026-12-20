@@ -1,6 +1,7 @@
 import { lstatSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { InvestigationReport } from './discovery.js';
+import { ExperimentStore, experimentSchema } from './experiment-store.js';
 
 export const runIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const steps = ['ingest', 'sandbox', 'discover'] as const;
@@ -12,7 +13,7 @@ export interface RunRow {
 }
 
 const applicationId = 0x52504c59;
-const version = 1;
+const version = 2;
 const now = () => new Date().toISOString();
 const schema = `
   CREATE TABLE runs (
@@ -42,6 +43,7 @@ const schema = `
 
 export class Checkpoints {
   private readonly db: DatabaseSync;
+  readonly experiments: ExperimentStore;
 
   constructor(file: string) {
     let existing = false;
@@ -59,16 +61,23 @@ export class Checkpoints {
       if (!existing) {
         this.transaction(() => {
           if (identify() !== 0) return;
-          this.db.exec(schema);
+          this.db.exec(schema + experimentSchema);
           this.db.exec(`PRAGMA application_id=${applicationId}; PRAGMA user_version=${version}`);
         });
       }
-      if (identify() !== applicationId || Number(this.db.prepare('PRAGMA user_version').get()?.user_version) !== version) {
+      const dbVersion = () => Number(this.db.prepare('PRAGMA user_version').get()?.user_version);
+      if (identify() !== applicationId || ![1, version].includes(dbVersion())) {
         throw new Error('Unrecognized ReplayProof checkpoint format or version');
       }
       const check = this.db.prepare('PRAGMA quick_check').all();
       if (check.length !== 1 || check[0].quick_check !== 'ok') throw new Error('SQLite integrity check failed');
+      if (dbVersion() === 1) this.transaction(() => {
+        if (dbVersion() !== 1) return;
+        this.db.exec(experimentSchema);
+        this.db.exec(`PRAGMA user_version=${version}`);
+      });
       this.db.exec('PRAGMA journal_mode=WAL');
+      this.experiments = new ExperimentStore(this.db);
     } catch (cause) {
       this.db.close();
       throw new Error(`Cannot open checkpoint database ${file}; refusing to reset it. ${String(cause)}`, { cause });

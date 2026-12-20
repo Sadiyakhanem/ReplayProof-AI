@@ -10,6 +10,10 @@ const usage = `Usage:
   npm start -- run <repository-url> [--ref <branch-or-full-commit>] [--workspace <directory>]
   npm start -- resume <run-id> [--workspace <directory>]
   npm start -- status <run-id> [--workspace <directory>]
+  npm start -- experiment <run-id> [--workspace <directory>]
+  npm start -- replay <experiment-job-id> [--workspace <directory>]
+  npm start -- experiment-resume <experiment-job-id> [--workspace <directory>]
+  npm start -- experiment-status <experiment-job-id> [--workspace <directory>]
 
 Repositories: credential-free HTTPS URLs or explicit local file:// URLs.
 Default workspace: ./data/replayproof`;
@@ -21,7 +25,9 @@ function parseCli(args: string[]) {
   });
   if (values.help) return null;
   const [operation, subject] = positionals;
-  if (positionals.length !== 2 || !['run', 'resume', 'status'].includes(operation)) throw new Error('Expected a command and one repository URL or run ID');
+  const commands = ['run', 'resume', 'status', 'experiment', 'replay', 'experiment-resume', 'experiment-status'] as const;
+  const command = commands.find(name => name === operation);
+  if (positionals.length !== 2 || !command) throw new Error('Expected a command and one repository URL or run ID');
   for (const name of ['workspace', 'ref']) {
     if (tokens.filter(token => token.kind === 'option' && token.name === name).length > 1) throw new Error(`Duplicate --${name}`);
   }
@@ -30,7 +36,8 @@ function parseCli(args: string[]) {
   const workspace = resolve(values.workspace ?? './data/replayproof');
   if (operation === 'run') return { operation, workspace, url: repositoryUrl(subject), ref: repositoryRef(values.ref ?? 'HEAD') } as const;
   if (!runIdPattern.test(subject)) throw new Error('Expected a ReplayProof run ID');
-  return { operation: operation as 'resume' | 'status', workspace, id: subject } as const;
+  if (command === 'run') throw new Error('Expected a repository URL');
+  return { operation: command, workspace, id: subject } as const;
 }
 
 async function main() {
@@ -55,6 +62,24 @@ async function main() {
       store.create(id, options.url, options.ref);
     } else {
       id = options.id;
+    }
+    if (options.operation === 'experiment' || options.operation === 'replay' || options.operation.startsWith('experiment-')) {
+      const experimental = await import('./experiment-workflow.js');
+      if (options.operation === 'experiment') {
+        if (store.run(id).status !== 'succeeded') throw new Error('Run a successful Milestone 1 investigation first');
+        store.experiments.create(id, id, null);
+      } else if (options.operation === 'replay') {
+        const prior = store.experiments.get(id);
+        if (!prior.plan?.supported || !prior.pinned_image) throw new Error('This job has no executed experiment to replay');
+        id = randomUUID();
+        store.experiments.create(id, prior.run_id, prior.id);
+        store.experiments.pinImage(id, prior.pinned_image);
+      }
+      if (options.operation !== 'experiment-status') console.error(`Experiment job ID: ${id}`);
+      const value = options.operation === 'experiment-status' ? experimental.experimentReport(store, id)
+        : await experimental.runExperimentWorkflow(store, options.workspace, id);
+      console.log(JSON.stringify(value, null, 2));
+      return;
     }
     if (options.operation !== 'status') console.error(`Run ID: ${id}`);
     const result = options.operation === 'status'

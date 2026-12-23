@@ -33,7 +33,7 @@ async function snapshot(checkout: string, directory: string, token: string) {
   }
 }
 
-function launchScanner(directory: string, token: string): Promise<void> {
+export function launchScanner(directory: string, token: string): Promise<void> {
   const env: NodeJS.ProcessEnv = { SONAR_TOKEN: token };
   for (const name of ['PATH', 'SystemRoot', 'WINDIR', 'HOME', 'USERPROFILE', 'TEMP', 'TMP', 'TMPDIR', 'JAVA_HOME', 'LOCALAPPDATA', 'APPDATA']) {
     const value = process.env[name];

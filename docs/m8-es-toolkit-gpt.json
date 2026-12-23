@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "scope": "es-toolkit",
+  "durationMinutes": 360,
+  "maxModelCalls": 9,
+  "provider": { "profile": "chatgpt" },
+  "repair": "clamp-upper-v1"
+}

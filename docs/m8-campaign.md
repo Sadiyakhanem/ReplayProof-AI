@@ -1,0 +1,20 @@
+# Legacy M8 enumerated campaign
+
+For new testing, use [the requirements-driven Omega campaign](m8-functional.md). This page describes the historical single-provider example, which remains available for legacy runs.
+
+From the repository root, with the authorized pinned checkouts already present:
+
+```powershell
+npm.cmd run build
+$run = 'omega-m8-' + [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmssfff'Z'")
+node dist/src/omega-live.js --campaign $run docs/m8-campaign.example.json
+```
+
+Review the [plan](m8-campaign.example.json) before launch. The example enables the existing scratch upload and scoped repair. Start it only in an authorized environment that can use the existing `chatgpt` OAuth profile, where the usual SonarQube scratch configuration is present and `REPLAYPROOF_SONAR_UPLOAD=public-source-only`. To run without repair or upload, select `"repair": "disabled"` in the approved plan before launch. Keep authorization and credentials out of the plan. To resume, run the exact same command with the original run ID and unchanged plan; no credentials or authority are inferred from the model’s answers.
+
+- `durationMinutes` is an upper bound, from 1 to 360. It is not a target runtime. The scheduler stops when real work is exhausted. Each lane has at most two probes; a source file or arbitrary test program supplied by the model is never executed. The model sees the pinned public function and the authorized behavior, selects inputs, proposes expectations and decides on a distinct follow-up. Independent contract checks classify supported assertions, including wrong generated expectations. A candidate, inconclusive result, or test failure does not prevent other authorized lanes from running.
+- `maxModelCalls` limits durable investigation dispatch reservations across restarts. The one selected investigation route is used throughout; a provider failure or rate limit stops further investigation dispatch, without fallback. Use the existing subscription or set `"provider": {"profile":"google","model":"<approved Gemini model>"}` for an already-authorized Google Gemini API route. Select a model and credentials with free-tier access in that account before launch, and choose a conservative cap. The program cannot determine account billing or remaining quota. Reports distinguish launches, provider-reported model steps, physical sends and unreported usage. The enabled repair policy allows one separate scoped ChatGPT OAuth proposal workflow, bounded by its own request limit.
+- The only enabled repair policy in the example is the two-argument `clamp` expression. It requires two independently verified, evidence-bound failures, never changes upstream source or tests, admits only a primitive expression edit, and requires independent before/after tests plus the SonarQube scratch quality gate. Cases without matching authorization stay unresolved; neither a model’s assertion nor a handoff grants authority. Large numerical error after intermediate overflow in `sum` is not assumed to violate a guarantee of exact rounding.
+- `data/<run-id>/morning-report.json` is written at termination from the existing scheduler and worker checkpoints. It includes wall/active/idle and measured productive time, behaviors, probe outcomes and oracle disposition, repairs, before/after evidence, quality decisions, handoffs, recovery, and unresolved work. Scheduled idle is excluded from productive time, as is time in the SonarQube stage, since it mixes analysis and polling. `npm.cmd run dashboard:api` and `npm.cmd run dashboard:dev` show live progress locally without publishing evidence. The dashboard can read these older runs; Start now uses the [requirements-driven campaign](m8-functional.md).
+
+**Capacity is not certified:** This example has only four authorized lanes and will normally finish well before six hours. Sustaining six productive hours requires a larger reviewed scope and evidence that the chosen provider can sustain the actual request and token rates. The historical pilot and M5 demonstrations are not replayed by this command.

@@ -1,0 +1,90 @@
+{
+  "id": "toolkit-calibration-20261222T094336189Z",
+  "schemaVersion": 1,
+  "mode": "offline-calibration",
+  "target": {
+    "checkout": "m8-es-toolkit-1.53.2",
+    "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+    "url": "https://github.com/toss/es-toolkit",
+    "license": "MIT"
+  },
+  "node": "v24.18.1",
+  "selectedRequirement": "running-count-prefix",
+  "workloadSha256": "831f9556f89c0dcd1d1673e5a276fdf0dcf22ef5459c1d8050b7c5098dc9cdd1",
+  "startedAt": "2026-12-22T09:43:37.527Z",
+  "endedAt": "2026-12-22T09:43:48.577Z",
+  "timing": {
+    "elapsedMs": 11050,
+    "activeMs": 11029,
+    "idleMs": 0,
+    "unobservedMs": 21
+  },
+  "progress": {
+    "pending": 0,
+    "running": 0,
+    "retry": 0,
+    "complete": 1,
+    "blocked": 0,
+    "rejected": 0
+  },
+  "termination": "exhausted",
+  "providerRequests": 0,
+  "sonarRequests": 0,
+  "repairs": 0,
+  "work": {
+    "planned": 1,
+    "passed": 1,
+    "failed": 0,
+    "independentlyChecked": 1,
+    "confirmedFailures": 0
+  },
+  "coverage": {
+    "requirements": {
+      "checked": 1,
+      "planned": 1
+    },
+    "code": "not-measured"
+  },
+  "capacity": {
+    "measuredBatches": 1,
+    "measuredExecutionMs": 303,
+    "measuredBatchActiveMs": 11029,
+    "distinctBatchesForSixHoursAtMeasuredRate": 1959,
+    "sixHourReadiness": "not-established"
+  },
+  "batches": [
+    {
+      "id": "iterator-pipelines",
+      "modules": [
+        "iterator/range",
+        "iterator/scan",
+        "iterator/dropWhile",
+        "iterator/takeWhile",
+        "iterator/zip"
+      ],
+      "requirements": [
+        {
+          "id": "running-count-prefix",
+          "behavior": "Taking a running total gives the first allowed prefix and does not include the threshold item."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:43:48.561Z",
+          "status": "pass",
+          "passed": [
+            "running-count-prefix"
+          ],
+          "failed": [],
+          "durationMs": 303,
+          "activeMs": 11029,
+          "reportSha256": "bc4bfa894af145b5bf1710f76134b91e695f654eb76ed13d10c42006ab6f428f"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    }
+  ]
+}

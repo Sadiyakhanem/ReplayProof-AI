@@ -1,0 +1,112 @@
+{
+  "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+  "mode": "local-testing-only",
+  "termination": "exhausted",
+  "progress": {
+    "pending": 0,
+    "running": 0,
+    "retry": 0,
+    "complete": 12,
+    "blocked": 0,
+    "rejected": 0
+  },
+  "timing": {
+    "elapsedMs": 68465,
+    "activeMs": 68379,
+    "idleMs": 0,
+    "unobservedMs": 86
+  },
+  "startedAt": "2026-12-21T12:30:32.728Z",
+  "finishedAt": "2026-12-21T12:31:41.193Z",
+  "handoffs": 6,
+  "completedChecks": 12,
+  "findings": 0,
+  "acceptedRepairs": 0,
+  "rejectedRepairs": 0,
+  "results": [
+    {
+      "at": "2026-12-21T12:30:37.941Z",
+      "module": "sum",
+      "contract": "sum identity and cancellation",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:30:43.055Z",
+      "module": "mean",
+      "contract": "mean singleton and constant input",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:30:48.171Z",
+      "module": "median",
+      "contract": "median odd and even with ties",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:30:53.708Z",
+      "module": "quantile",
+      "contract": "quantile endpoints and probability bounds",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:02.430Z",
+      "module": "variance",
+      "contract": "variance singleton and constant input",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:07.876Z",
+      "module": "standard_deviation",
+      "contract": "standard deviation singleton and known pair",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:12.929Z",
+      "module": "sum",
+      "contract": "exact integer sum",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:18.103Z",
+      "module": "mean",
+      "contract": "mean translation and bounds",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:23.499Z",
+      "module": "median",
+      "contract": "median sorted oracle and nonmutation",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:29.055Z",
+      "module": "quantile",
+      "contract": "quantile interpolation and nonmutation",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:34.859Z",
+      "module": "variance",
+      "contract": "population variance exact-moment oracle",
+      "verdict": "pass",
+      "finding": null
+    },
+    {
+      "at": "2026-12-21T12:31:41.183Z",
+      "module": "standard_deviation",
+      "contract": "standard deviation positive scaling",
+      "verdict": "pass",
+      "finding": null
+    }
+  ]
+}

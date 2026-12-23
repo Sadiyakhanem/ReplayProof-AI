@@ -28,7 +28,7 @@ type Reason = 'completed' | 'reported-rejected' | 'reported-blocked' | 'run-erro
 
 const maxDurationMs = 6 * 60 * 60 * 1_000;
 const maxRetries = 2;
-const maxTargets = 32;
+export const maxTargets = 32;
 const maxFollowUps = 8;
 const initialTask = 'initial';
 const applicationId = 0x52504335;

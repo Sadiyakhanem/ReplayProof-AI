@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "durationMinutes": 360,
+  "maxModelCalls": 12,
+  "workload": [
+    "chunk-invalid-nonpositive-size",
+    "chunk-input-preservation",
+    "clamp-upper-only",
+    "sum-finite-intermediate-overflow"
+  ],
+  "provider": { "profile": "chatgpt" },
+  "repair": "clamp-upper-v1"
+}

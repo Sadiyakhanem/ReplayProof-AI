@@ -149,6 +149,65 @@ $env:REPLAYPROOF_SONAR_UPLOAD = ''
 npm.cmd test
 ```
 
+## M5: standalone local correctness testing
+
+Use this command only for **owned, trusted local fixtures**. Node's process isolation is not a security sandbox. The command runs discovered native `node:test` files serially (use names such as `unit.test.js` or `unit.test.ts`). TypeScript uses Node's built-in type stripping; this does not typecheck the fixture. Tests inherit the caller's working directory. No package scripts, dependency installation, Docker, repair generation, or external integrations are used by the workflow.
+
+```text
+npm run build
+node dist/src/local-testing.js <trusted-fixture-directory> <new-report.json>
+```
+
+Use a new report path for the first run. Keep the report and its `.sqlite` checkpoint sidecar in the same location; restart with the same fixture and report arguments to resume. A local Omega workflow runs discovery, unit-test execution, and reporting in that order. The JSON records stage outcomes and Omega checkpoint IDs and timestamps as the workflow progresses, along with timings, test counts, and failures. Assertion failures include bounded expected and actual values when Node provides them; other errors are not classified as functional assertions. Exit status is `0` for a passing suite, `1` for failure, no tests, or an inconclusive run, and `2` for incorrect usage. Completed stages, including recorded test failures, are retained. An interrupted stage may run again, so use trusted tests that can safely be repeated and keep the fixture unchanged between attempts. An invalid or mismatched checkpoint is rejected; use a fresh report path to start a separate run.
+
+### M5: bounded autonomous correctness verification
+
+This executable accepts only reviewed, digest-pinned cases. `cart` uses the existing owned fixture in `data/omega-demo-20261221T081454260Z/fixture/` and authorizes its two previously demonstrated corrections. `simple-statistics` uses the authorized [v8.0.0 release](https://github.com/simple-statistics/simple-statistics/releases/tag/simple-statistics@8.0.0) at commit `a9ec6767820e3fc7c29ab5f179778308c75a2f47`, already checked out under `data/m5-simple-statistics-8.0.0`. It stages only the hash-checked harmonic-mean source, the unchanged upstream harmonic-mean tests, the ISC license, and a dependency-free module shim and [#920](https://github.com/simple-statistics/simple-statistics/issues/920) regression. It does not execute the full upstream repository, install dependencies, or use the checkout as a provider workspace.
+
+The historical `simple-statistics` case retains its exact-source rule. The separate `simple-statistics-v2` case uses the same pinned upstream revision and unchanged upstream tests, and adds mixed-magnitude and finite-path checks. It gives Tirion a fixed overflow-only scaffold and permits editing only its parenthesized return expression. The expression can use three primitive operands (`scale`, `count`, `scaledSum`), finite numeric literals and arithmetic, but cannot add calls, property access or changes elsewhere. No proposal is applied without a valid provider response. See [the scope design](docs/m5-proposal-validation.md). Only the scoped target source, license notice and assertion evidence go to Tirion, and only the patched module, its coverage and the license are staged for the scratch scan. The live adapter uses the existing `chatgpt` subscription, tools denied and fail-on-ask. An unavailable, restricted, or ambiguous provider response stops that task, without switching providers or retrying a possibly dispatched request.
+
+From the repository root, build first (`npm.cmd run build`). Use the normal PowerShell environment where the auth-only Tirion preflight recognized the subscription, with `sonar-scanner.bat` on `PATH`. Before starting, authorize upload of the case's scoped source to `sadiyakhanem_replayproof-scratch` and make the existing scratch token available as `SONAR_TOKEN` using a masked prompt. Do not run other scans on the scratch project concurrently. This is the single live launch command for Simple Statistics v2; use a fresh run name, not the historical Simple Statistics evidence directory. The process has no input prompts:
+
+```powershell
+$env:SONAR_ORGANIZATION = 'sadiyakhanem'; $env:SONAR_PROJECT_KEY = 'sadiyakhanem_replayproof-scratch'; $env:REPLAYPROOF_SONAR_UPLOAD = 'public-source-only'; node dist/src/local-campaign.js "m5-simple-statistics-v2-$([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))"
+```
+
+The normal exit is `0` for acceptance or no repair needed; rejected, blocked, or unfinished work exits `1`. The scheduler dispatches only eligible handoffs, stops when exhausted, and uses a 15-minute dispatch window, not a six-hour run. Use the same evidence directory name to recover an interrupted campaign within that window. Eligible transient Sonar polling errors are retried at most twice using the same scanner receipt; an unconfirmed upload is not submitted again. If the environment hides credentials or requires approval, the run cannot grant itself access. Clear `SONAR_TOKEN` from the terminal environment after the run.
+
+Under `data/<run-name>/`, `campaign.sqlite` and `campaign-report.json` record dispatches, handoffs, and retries; `baseline.json` and `verification.json` have independent Omega checkpoints and SQLite sidecars. `proposal.json`, `working-copy/`, `coverage.tap`, `native.lcov`, `scan/lcov.info`, `quality.json`, and `result.json` record the proposal, unchanged tests, measured coverage, analysis ID bound to the patch and LCOV digests, and verdict respectively as each stage is reached. An accepted patch remains in the working copy; it is never merged or pushed.
+
+### M6: local reliability dashboard
+
+From the repository root, install dependencies with `npm.cmd ci` and compile with `npm.cmd run build`. Then use two PowerShell windows:
+
+```powershell
+# Terminal 1: Express API at 127.0.0.1:4317
+npm.cmd run dashboard:api
+```
+
+```powershell
+# Terminal 2: React/Vite at 127.0.0.1:5173
+npm.cmd run dashboard:dev
+```
+
+Open `http://127.0.0.1:5173`. History is read from SQLite and saved evidence even without credentials. For current CLI and dashboard launches, see [Omega's requirements-driven functional campaign](docs/m8-functional.md). The default target selects the local digest-pinned Simple Statistics v8.0.0 checkout, not a repository to clone. The optional es-toolkit target preserves the separate scoped repair and SonarQube authorization. Do not expose either service beyond loopback. `npm.cmd run dashboard:build` builds the frontend bundle.
+
+The API uses the same bounded CLI, refusing concurrent dashboard launches and reusing persisted launch IDs on client retries. The CLI's existing lock also guards against concurrent command-line launches. If the API restarts without an exit record or final report, the launch is shown as unconfirmed and the API refuses to start another; inspect the existing run and recover it with the same directory name if appropriate. The dashboard does not expose tokens, raw provider transcripts or rejected proposal text. Polling reflects saved evidence rather than synthesizing activity.
+
+### M7: review-only GitHub artifacts and public dashboard
+
+From the repository root (with the original reviewed M5 evidence and pinned Simple Statistics checkout present):
+
+```powershell
+npm.cmd run build
+npm.cmd run github:drafts
+npm.cmd run dashboard:export
+```
+
+Drafts are written to a new `data/m7-drafts-<timestamp>/` directory: `issue.md`, `pull-request.md`, and `harmonic-mean.patch`. Review the existing upstream issue before any separate publication decision. No GitHub credentials, network request, publication, or merge is performed by these commands or by autonomous execution.
+
+For free static hosting, deploy **only** the generated `frontend/dist-public/` directory as a static site (no server functions or environment variables). Do not deploy this checkout or the `data/` directory. The snapshot is built offline, has no execution API or launch control, and includes only the explicitly reviewed public-repository campaign. This export is not deployed automatically and a clean checkout without the reviewed local evidence cannot regenerate it. The loopback operator dashboard separates owned historical demonstrations from public-repository campaigns and allowlists API fields. Additional public diffs require explicit review and evidence pins; a successful campaign alone never exposes a diff.
+
 ## Limits
 
 - No private-repository authentication, tag selection, submodule or Git LFS checkout, or full Git history. HTTPS redirects are disabled. Availability of a commit requested directly by hash depends on the Git server.

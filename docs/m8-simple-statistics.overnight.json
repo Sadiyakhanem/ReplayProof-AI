@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "durationMinutes": 360,
+  "maxModelCalls": 60,
+  "workload": [
+    "sum-boundary", "sum-precision", "sum-permutation",
+    "mean-boundary", "mean-precision", "mean-permutation",
+    "median-boundary", "median-precision", "median-permutation",
+    "min-boundary", "min-precision", "min-permutation",
+    "max-boundary", "max-precision", "max-permutation",
+    "product-boundary", "product-precision", "product-permutation",
+    "variance-boundary", "variance-precision", "variance-permutation",
+    "sampleVariance-boundary", "sampleVariance-precision", "sampleVariance-permutation",
+    "standardDeviation-boundary", "standardDeviation-precision", "standardDeviation-permutation",
+    "rootMeanSquare-boundary", "rootMeanSquare-precision", "rootMeanSquare-permutation"
+  ],
+  "provider": { "profile": "google", "model": "gemini-3.5-flash-lite" },
+  "repair": "disabled"
+}

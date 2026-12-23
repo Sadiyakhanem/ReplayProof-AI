@@ -1,0 +1,323 @@
+{
+  "mode": "reviewed-local-rules",
+  "termination": "exhausted",
+  "timing": {
+    "elapsedMs": 50481,
+    "activeMs": 50318,
+    "idleMs": 0,
+    "unobservedMs": 163
+  },
+  "progress": {
+    "pending": 0,
+    "running": 0,
+    "retry": 0,
+    "complete": 30,
+    "blocked": 0,
+    "rejected": 0
+  },
+  "handoffs": 22,
+  "modelRequests": 0,
+  "sonarRequests": 0,
+  "records": [
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:44.844Z",
+      "durationMs": 93
+    },
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:45.716Z",
+      "durationMs": 129
+    },
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "assertion-failed",
+      "at": "2026-12-21T12:51:51.342Z",
+      "durationMs": 4687
+    },
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "investigate",
+      "agent": "investigation",
+      "decision": "independent-probe-selected",
+      "at": "2026-12-21T12:52:25.561Z",
+      "durationMs": 106
+    },
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "follow-up",
+      "agent": "follow-up-verification",
+      "decision": "assertion-failed",
+      "at": "2026-12-21T12:52:30.402Z",
+      "durationMs": 4709
+    },
+    {
+      "hypothesis": "harmonic-overflow",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "disposition",
+      "agent": "repair-eligibility",
+      "decision": "known-repair-no-repeat",
+      "at": "2026-12-21T12:52:35.196Z",
+      "durationMs": 1
+    },
+    {
+      "hypothesis": "sum-cancellation",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:44.947Z",
+      "durationMs": 93
+    },
+    {
+      "hypothesis": "sum-cancellation",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:45.851Z",
+      "durationMs": 121
+    },
+    {
+      "hypothesis": "sum-cancellation",
+      "revision": "a9ec6767820e3fc7c29ab5f179778308c75a2f47",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:51:56.113Z",
+      "durationMs": 4758
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.052Z",
+      "durationMs": 92
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:45.997Z",
+      "durationMs": 129
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "assertion-failed",
+      "at": "2026-12-21T12:52:00.892Z",
+      "durationMs": 4767
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "investigate",
+      "agent": "investigation",
+      "decision": "independent-probe-selected",
+      "at": "2026-12-21T12:52:25.682Z",
+      "durationMs": 109
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "follow-up",
+      "agent": "follow-up-verification",
+      "decision": "assertion-failed",
+      "at": "2026-12-21T12:52:35.184Z",
+      "durationMs": 4769
+    },
+    {
+      "hypothesis": "round-decimal-ties",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "disposition",
+      "agent": "repair-eligibility",
+      "decision": "new-repair-scope-required",
+      "at": "2026-12-21T12:52:35.209Z",
+      "durationMs": 1
+    },
+    {
+      "hypothesis": "chunk-partition",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.155Z",
+      "durationMs": 90
+    },
+    {
+      "hypothesis": "chunk-partition",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:46.132Z",
+      "durationMs": 121
+    },
+    {
+      "hypothesis": "chunk-partition",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:52:05.682Z",
+      "durationMs": 4778
+    },
+    {
+      "hypothesis": "clamp-interval",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.258Z",
+      "durationMs": 90
+    },
+    {
+      "hypothesis": "clamp-interval",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:46.261Z",
+      "durationMs": 116
+    },
+    {
+      "hypothesis": "clamp-interval",
+      "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+      "repository": "https://github.com/toss/es-toolkit",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:52:10.475Z",
+      "durationMs": 4780
+    },
+    {
+      "hypothesis": "month-end",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.363Z",
+      "durationMs": 94
+    },
+    {
+      "hypothesis": "month-end",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:46.389Z",
+      "durationMs": 115
+    },
+    {
+      "hypothesis": "month-end",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:52:15.951Z",
+      "durationMs": 5458
+    },
+    {
+      "hypothesis": "day-boundaries",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.470Z",
+      "durationMs": 94
+    },
+    {
+      "hypothesis": "day-boundaries",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:46.516Z",
+      "durationMs": 115
+    },
+    {
+      "hypothesis": "day-boundaries",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:52:20.744Z",
+      "durationMs": 4782
+    },
+    {
+      "hypothesis": "timestamp-roundtrip",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "initial",
+      "agent": "discovery",
+      "decision": "reviewed-contract-found",
+      "at": "2026-12-21T12:51:45.573Z",
+      "durationMs": 90
+    },
+    {
+      "hypothesis": "timestamp-roundtrip",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "generate",
+      "agent": "test-generation",
+      "decision": "fixture-and-reference-generated",
+      "at": "2026-12-21T12:51:46.644Z",
+      "durationMs": 116
+    },
+    {
+      "hypothesis": "timestamp-roundtrip",
+      "revision": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+      "repository": "https://github.com/iamkun/dayjs",
+      "stage": "execute",
+      "agent": "execution",
+      "decision": "pass",
+      "at": "2026-12-21T12:52:25.442Z",
+      "durationMs": 4687
+    }
+  ]
+}

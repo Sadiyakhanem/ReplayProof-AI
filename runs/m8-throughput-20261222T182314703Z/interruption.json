@@ -1,0 +1,98 @@
+﻿{
+    "runId":  "m8-throughput-20261222T182314703Z",
+    "interruptedPid":  9576,
+    "killRequestedUtc":  "2026-12-22T18:23:40.3406343Z",
+    "stoppedUtc":  "2026-12-22T18:23:40.5999503Z",
+    "taskkillOutput":  [
+                           "SUCCESS: The process with PID 12464 (child process of PID 7400) has been terminated.",
+                           "SUCCESS: The process with PID 7400 (child process of PID 9576) has been terminated.",
+                           "SUCCESS: The process with PID 9576 (child process of PID 16232) has been terminated."
+                       ],
+    "restartRequestedUtc":  "2026-12-22T18:23:40.8132398Z",
+    "checkpoint":  {
+                       "ready":  true,
+                       "complete":  [
+                                        {
+                                            "id":  1,
+                                            "lane":  "chunk-functional",
+                                            "digest":  "a8ad4e285dd7c884e1af71cb12390f26df9317d4e2333421533fcad71f78ef38",
+                                            "commits":  1,
+                                            "committedAt":  1797963806441,
+                                            "commitEventId":  13,
+                                            "passed":  64,
+                                            "failed":  0
+                                        },
+                                        {
+                                            "id":  2,
+                                            "lane":  "clamp-interval-functional",
+                                            "digest":  "2d3ef8267ecb52aa89226e72ca7e421a0e96597de51de5aaee2753e4ab58ed64",
+                                            "commits":  1,
+                                            "committedAt":  1797963811088,
+                                            "commitEventId":  27,
+                                            "passed":  64,
+                                            "failed":  0
+                                        },
+                                        {
+                                            "id":  3,
+                                            "lane":  "clamp-upper-only",
+                                            "digest":  "c4723eaff18da667fbb17160aa53c9e42902c2fa3a39b2607a1bf344c57ca739",
+                                            "commits":  1,
+                                            "committedAt":  1797963815371,
+                                            "commitEventId":  41,
+                                            "passed":  64,
+                                            "failed":  0
+                                        },
+                                        {
+                                            "id":  4,
+                                            "lane":  "difference-duplicate-exclusions",
+                                            "digest":  "45cae4ccd73fec8bd2843f9ed94fffa24a4a825ebf080f2f9810f64303d32041",
+                                            "commits":  1,
+                                            "committedAt":  1797963820207,
+                                            "commitEventId":  55,
+                                            "passed":  64,
+                                            "failed":  0
+                                        }
+                                    ],
+                       "pending":  [
+                                       {
+                                           "id":  5
+                                       }
+                                   ],
+                       "resumed":  [
+
+                                   ],
+                       "omega":  {
+                                     "at":  1797963800998
+                                 },
+                       "keys":  {
+                                    "total":  256,
+                                    "distinctKeys":  256
+                                }
+                   },
+    "nativeReceipts":  [
+                           {
+                               "batch":  1,
+                               "sha256":  "A8AD4E285DD7C884E1AF71CB12390F26DF9317D4E2333421533FCAD71F78EF38",
+                               "lastWriteUtc":  "2026-12-22T18:23:26.3577215Z",
+                               "commitEventId":  13
+                           },
+                           {
+                               "batch":  2,
+                               "sha256":  "2D3EF8267ECB52AA89226E72CA7E421A0E96597DE51DE5AAEE2753E4AB58ED64",
+                               "lastWriteUtc":  "2026-12-22T18:23:31.0245838Z",
+                               "commitEventId":  27
+                           },
+                           {
+                               "batch":  3,
+                               "sha256":  "C4723EAFF18DA667FBB17160AA53C9E42902C2FA3A39B2607A1BF344C57CA739",
+                               "lastWriteUtc":  "2026-12-22T18:23:35.2976438Z",
+                               "commitEventId":  41
+                           },
+                           {
+                               "batch":  4,
+                               "sha256":  "45CAE4CCD73FEC8BD2843F9ED94FFFA24A4A825EBF080F2F9810F64303D32041",
+                               "lastWriteUtc":  "2026-12-22T18:23:40.1483396Z",
+                               "commitEventId":  55
+                           }
+                       ]
+}

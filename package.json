@@ -11,6 +11,14 @@
     "clean": "node scripts/clean.mjs",
     "build": "npm run clean && tsc",
     "start": "node dist/src/index.js",
+    "dashboard:api": "node dist/src/dashboard-api.js",
+    "dashboard:dev": "vite frontend --configLoader native",
+    "dashboard:build": "vite build frontend --configLoader native",
+    "dashboard:export": "vite build frontend --mode public-export --outDir dist-public --configLoader native && node dist/src/dashboard-publication.js snapshot",
+    "showcase:dev": "vite showcase --configLoader native --host 127.0.0.1 --port 4174 --strictPort",
+    "showcase:build": "vite build showcase --configLoader native",
+    "showcase:preview": "vite preview showcase --configLoader native --host 127.0.0.1 --port 4174 --strictPort",
+    "github:drafts": "node dist/src/dashboard-publication.js drafts",
     "test": "npm run build && npm run test:built",
     "test:built": "node --test \"dist/tests/*.test.js\"",
     "test:coverage": "npm run build && mcr --config monocart.config.mjs -- node --test \"dist/tests/*.test.js\""
@@ -27,11 +35,16 @@
   "dependencies": {
     "@future-agi/omega-core": "^1.0.0",
     "@future-agi/omega-memory": "^1.0.0",
-    "@future-agi/omega-sdk": "^1.0.0"
+    "@future-agi/omega-sdk": "^1.0.0",
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^22.18.0",
     "monocart-coverage-reports": "3.3.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vite": "^7.3.8"
   }
 }

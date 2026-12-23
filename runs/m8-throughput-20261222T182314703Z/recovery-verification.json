@@ -1,0 +1,18 @@
+﻿{
+    "runId":  "m8-throughput-20261222T182314703Z",
+    "verifiedAtUtc":  "2026-12-22T18:25:26.0063441Z",
+    "resumeEventsUtc":  [
+                            "2026-12-22T18:23:45.4150000Z"
+                        ],
+    "resumePrecedesNewCommits":  true,
+    "completedBeforeRestart":  4,
+    "completedAfterRestart":  24,
+    "newlyCompleted":  20,
+    "changedOrRecommittedBatches":  [
+
+                                    ],
+    "totalCaseKeys":  1536,
+    "distinctCaseKeys":  1536,
+    "termination":  "measurement-complete",
+    "passed":  false
+}

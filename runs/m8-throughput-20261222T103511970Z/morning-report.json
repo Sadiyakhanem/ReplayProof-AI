@@ -1,0 +1,714 @@
+{
+  "id": "m8-throughput-20261222T103511970Z",
+  "mode": "measurement",
+  "target": {
+    "checkout": "m8-es-toolkit-1.53.2",
+    "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+    "url": "https://github.com/toss/es-toolkit",
+    "license": "MIT"
+  },
+  "termination": "measurement-complete",
+  "startedAt": "2026-12-22T10:35:21.547Z",
+  "endedAt": "2026-12-22T10:38:24.314Z",
+  "start": {
+    "utc": "2026-12-22T10:35:21.547Z",
+    "ist": "2026-12-22T16:05:21.547+05:30"
+  },
+  "end": {
+    "utc": "2026-12-22T10:38:24.314Z",
+    "ist": "2026-12-22T16:08:24.314+05:30"
+  },
+  "windowMs": 21900000,
+  "timing": {
+    "elapsedMs": 182767,
+    "activeMs": 182305,
+    "idleMs": 0,
+    "unobservedMs": 462
+  },
+  "productiveMs": 182305,
+  "modelBudget": 4,
+  "launches": 0,
+  "modelRuns": [],
+  "usage": {
+    "modelSteps": {
+      "observed": 0,
+      "missingReceipts": 0
+    },
+    "attempts": {
+      "observed": 0,
+      "missingReceipts": 0
+    },
+    "inputTokens": {
+      "observed": 0,
+      "missingReceipts": 0
+    },
+    "outputTokens": {
+      "observed": 0,
+      "missingReceipts": 0
+    }
+  },
+  "strategy": null,
+  "providerBlock": null,
+  "providerSwitch": null,
+  "probesExecuted": 1536,
+  "uniqueTestsExecuted": 1536,
+  "work": {
+    "passedProbes": 1536,
+    "assertionFailures": 0,
+    "independentlyVerifiedProbes": 1536,
+    "inconclusive": 0,
+    "behaviorCoverage": {
+      "approved": 8,
+      "conclusive": 8,
+      "independentlyVerified": 8
+    }
+  },
+  "regressionChecks": 0,
+  "candidates": 0,
+  "confirmedDefects": 0,
+  "verifiedRepairs": 0,
+  "unresolved": [],
+  "defects": [],
+  "lanes": [
+    {
+      "lane": "chunk-functional",
+      "subject": "chunk",
+      "contract": "Partition a readonly numeric array into consecutive chunks, including any final remainder, without changing the input. A size that is not a positive integer throws an Error.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "clamp-interval-functional",
+      "subject": "clamp",
+      "contract": "The three-argument overload limits the value to the inclusive ordered interval.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "clamp-upper-only",
+      "subject": "clamp",
+      "contract": "The two-argument overload returns the value or upper bound, whichever is smaller.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "difference-duplicate-exclusions",
+      "subject": "difference",
+      "contract": "Expect only first-array values absent from the second array, in original order. Use args [first, second] with a repeated value in second; test duplicate exclusion values, not the earlier composed inventory example.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "intersection-duplicate-membership",
+      "subject": "intersection",
+      "contract": "Expect first-array values present in the second array, in original order, without duplicating results due to repeated entries in second. Use args [first, second] with a repeated value in second.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "partition-numeric-threshold",
+      "subject": "partition",
+      "contract": "Use args [values, threshold]. The host supplies the predicate value < threshold. Expect [accepted, remaining] in original order, with threshold-equal values in remaining.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "range-descending",
+      "subject": "range",
+      "contract": "Use args [start, exclusiveEnd, negativeStep] with start >= exclusiveEnd. Expect a descending sequence starting at start for a nonempty interval, with the exclusive end omitted.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    },
+    {
+      "lane": "range-right-descending",
+      "subject": "rangeRight",
+      "contract": "Use args [start, exclusiveEnd, negativeStep] with start >= exclusiveEnd. Expect the reversed order of the descending half-open sequence, ending at start for a nonempty interval.",
+      "passed": 192,
+      "failed": 0,
+      "qualityGate": null,
+      "repairStatus": null,
+      "stages": [
+        {
+          "reason": "testing"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-22T10:38:08.903Z",
+      "atIst": "2026-12-22T16:08:08.903+05:30",
+      "stage": "result-analysis",
+      "event": "handoff",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:08.905Z",
+      "atIst": "2026-12-22T16:08:08.905+05:30",
+      "stage": "result-analysis",
+      "event": "checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 6979,
+      "idleMs": 0,
+      "details": {
+        "batch": 22,
+        "passed": 64,
+        "failed": 0,
+        "inconclusive": 0,
+        "digest": "c11136e5d3a18772b881ebdd3a6858380a62c81a3c3d9a5f9d3d5f9feb523c4c"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.905Z",
+      "atIst": "2026-12-22T16:08:08.905+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 22,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:08.501Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.905Z",
+      "atIst": "2026-12-22T16:08:08.905+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 22,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:08.772Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.905Z",
+      "atIst": "2026-12-22T16:08:08.905+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 22,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:08.791Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.905Z",
+      "atIst": "2026-12-22T16:08:08.905+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 22,
+        "phase": "finished",
+        "at": "2026-12-22T10:38:08.800Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.906Z",
+      "atIst": "2026-12-22T16:08:08.906+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_83ad4110-ef8a-4bf8-bb65-3cd3248b5b96"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.908Z",
+      "atIst": "2026-12-22T16:08:08.908+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "partition-numeric-threshold",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_a81651f4-85e3-4a2c-b907-e56245a57116"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.910Z",
+      "atIst": "2026-12-22T16:08:08.910+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "handoff",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:08.914Z",
+      "atIst": "2026-12-22T16:08:08.914+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "handoff",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "cases": 64,
+        "purpose": "explore"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.918Z",
+      "atIst": "2026-12-22T16:08:08.918+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_2cd62c71-0e74-4b3d-9c80-27d8a3d399a8"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.920Z",
+      "atIst": "2026-12-22T16:08:08.920+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_18fee5fc-6e1d-49c1-8891-0036ef7780f2"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:08.923Z",
+      "atIst": "2026-12-22T16:08:08.923+05:30",
+      "stage": "batched-execution",
+      "event": "handoff",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:16.839Z",
+      "atIst": "2026-12-22T16:08:16.839+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_fdeb1648-bb66-4e7b-ac75-b847455b6fdd"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.841Z",
+      "atIst": "2026-12-22T16:08:16.841+05:30",
+      "stage": "result-analysis",
+      "event": "handoff",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:16.842Z",
+      "atIst": "2026-12-22T16:08:16.842+05:30",
+      "stage": "result-analysis",
+      "event": "checkpoint",
+      "lane": "range-descending",
+      "activeMs": 7921,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "passed": 64,
+        "failed": 0,
+        "inconclusive": 0,
+        "digest": "f91fdd6f887e4ce9354d298a3890890cce4f88d1159ba5f63f36884ff15d7104"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.842Z",
+      "atIst": "2026-12-22T16:08:16.842+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:16.525Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.842Z",
+      "atIst": "2026-12-22T16:08:16.842+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:16.748Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.842Z",
+      "atIst": "2026-12-22T16:08:16.842+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:16.766Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.842Z",
+      "atIst": "2026-12-22T16:08:16.842+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 23,
+        "phase": "finished",
+        "at": "2026-12-22T10:38:16.773Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.844Z",
+      "atIst": "2026-12-22T16:08:16.844+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_9199f6a5-458c-41b4-80ec-76c89c024d08"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.869Z",
+      "atIst": "2026-12-22T16:08:16.869+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_03a81f59-3e29-42b1-9c67-2a367e84026d"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.872Z",
+      "atIst": "2026-12-22T16:08:16.872+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "handoff",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:16.875Z",
+      "atIst": "2026-12-22T16:08:16.875+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "handoff",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "cases": 64,
+        "purpose": "explore"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.879Z",
+      "atIst": "2026-12-22T16:08:16.879+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_8e5e2e43-7b2f-4638-9bf4-a760c7e535e3"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.880Z",
+      "atIst": "2026-12-22T16:08:16.880+05:30",
+      "stage": "adaptive-follow-up",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_5b3b0f09-4947-459a-a29f-53958528e4e8"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:16.894Z",
+      "atIst": "2026-12-22T16:08:16.894+05:30",
+      "stage": "batched-execution",
+      "event": "handoff",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:24.304Z",
+      "atIst": "2026-12-22T16:08:24.304+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_9afaed2d-f548-476e-b356-dfd9f6a7ccbd"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.306Z",
+      "atIst": "2026-12-22T16:08:24.306+05:30",
+      "stage": "result-analysis",
+      "event": "handoff",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:24.307Z",
+      "atIst": "2026-12-22T16:08:24.307+05:30",
+      "stage": "result-analysis",
+      "event": "checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 7426,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "passed": 64,
+        "failed": 0,
+        "inconclusive": 0,
+        "digest": "010706d7517ca7d6bba57e7c89656db473f64c50016af5af3f0122df8d52f841"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.307Z",
+      "atIst": "2026-12-22T16:08:24.307+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:23.920Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.307Z",
+      "atIst": "2026-12-22T16:08:24.307+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:24.195Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.307Z",
+      "atIst": "2026-12-22T16:08:24.307+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "phase": "after_superstep",
+        "at": "2026-12-22T10:38:24.216Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.307Z",
+      "atIst": "2026-12-22T16:08:24.307+05:30",
+      "stage": "batched-execution",
+      "event": "native-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "batch": 24,
+        "phase": "finished",
+        "at": "2026-12-22T10:38:24.226Z"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.309Z",
+      "atIst": "2026-12-22T16:08:24.309+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_1e805141-e662-4309-b505-baa17252b7bc"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.310Z",
+      "atIst": "2026-12-22T16:08:24.310+05:30",
+      "stage": "batched-execution",
+      "event": "omega-checkpoint",
+      "lane": "range-right-descending",
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_24ef29db-ec56-478c-a0dc-572f19b689d5"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.313Z",
+      "atIst": "2026-12-22T16:08:24.313+05:30",
+      "stage": "final-reporting",
+      "event": "handoff",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:24.314Z",
+      "atIst": "2026-12-22T16:08:24.314+05:30",
+      "stage": "final-reporting",
+      "event": "measurement-complete",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {}
+    },
+    {
+      "at": "2026-12-22T10:38:24.315Z",
+      "atIst": "2026-12-22T16:08:24.315+05:30",
+      "stage": "final-reporting",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "after_superstep",
+        "checkpoint": "workflow_checkpoint_a13c9ea2-88dd-4ff0-be0a-884f02621357"
+      }
+    },
+    {
+      "at": "2026-12-22T10:38:24.318Z",
+      "atIst": "2026-12-22T16:08:24.318+05:30",
+      "stage": "final-reporting",
+      "event": "omega-checkpoint",
+      "lane": null,
+      "activeMs": 0,
+      "idleMs": 0,
+      "details": {
+        "phase": "finished",
+        "checkpoint": "workflow_checkpoint_6e511184-5a02-4e3b-ab29-21b76cea111b"
+      }
+    }
+  ],
+  "sixHourEstimate": {
+    "routes": [],
+    "targetMs": 21900000,
+    "batchActiveMs": 182305,
+    "checksPerSecond": 8.425440882038343,
+    "neededForWindow": 184518,
+    "nominalCandidatePositions": 1410050,
+    "conservativeDistinctLowerBound": 991228,
+    "estimateMsAtObservedRate": 117647019
+  }
+}

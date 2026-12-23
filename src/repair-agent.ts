@@ -26,10 +26,10 @@ export function repairPrompt(input: { file: string; source: string; commit: stri
 }
 
 export type RepairAgent = (prompt: string, cwd: string, profile: string) => Promise<string>;
-function invoke(tool: ReturnType<typeof trustedTool>, args: string[], cwd: string, input?: string): Promise<string> {
+function invoke(tool: ReturnType<typeof trustedTool>, args: string[], cwd: string, input?: string, timeout = 150_000): Promise<string> {
   const env = toolEnvironment(tool, Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toUpperCase() !== 'SONAR_TOKEN')));
   return new Promise((resolve, reject) => {
-    const child = execFile(tool.file, args, { cwd, env, shell: false, windowsHide: true, timeout: 150_000, maxBuffer: 256 * 1024 }, (error, stdout, stderr) => {
+    const child = execFile(tool.file, args, { cwd, env, shell: false, windowsHide: true, timeout, maxBuffer: 256 * 1024 }, (error, stdout, stderr) => {
       if (!error) resolve(stdout);
       else if (/rate.limit|quota|\b429\b/i.test(stderr + stdout)) reject(new Error('Tirion subscription rate limited; retry after reset'));
       else reject(new Error(`Tirion CLI did not complete (code ${String(error.code ?? error.signal ?? 'unknown')}); inspect sign-in and CLI availability`));
@@ -39,14 +39,39 @@ function invoke(tool: ReturnType<typeof trustedTool>, args: string[], cwd: strin
   });
 }
 
-export const tirionRepair: RepairAgent = async (prompt, cwd, profile) => {
+export function hasTirionSubscription(status: unknown): boolean {
+  const receipt = status as { data?: { statuses?: unknown } } | null;
+  const rows = receipt?.data?.statuses;
+  return Array.isArray(rows) && rows.some((row: unknown) => {
+    if (typeof row !== 'object' || row === null) return false;
+    const { provider, oauth, oauth_configured, status } = row as Record<string, unknown>;
+    return (provider === 'openai-codex' || provider === 'chatgpt') &&
+      oauth === true && oauth_configured === true && status === 'ok';
+  });
+}
+
+/** Run the same local auth preflight as repair, without sending a model request. */
+export async function tirionAuthStatus(cwd: string, profile: string, timeout?: number) {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(profile)) throw new Error('Invalid Tirion subscription profile');
   const tool = trustedTool('tirion');
-  const status = JSON.parse(await invoke(tool, ['auth', 'status', profile, '--json'], cwd));
-  const selected = status.data?.statuses;
-  if (!Array.isArray(selected) || !selected.some(item => ['openai-codex', 'chatgpt'].includes(item.provider) && item.oauth === true && item.oauth_configured === true && item.status === 'ok')) {
-    throw new Error('No usable ChatGPT subscription sign-in for this Tirion CLI profile; no model request sent');
+  const reply = await invoke(tool, ['auth', 'status', profile, '--json'], cwd, undefined, timeout);
+  let status: unknown;
+  try { status = JSON.parse(reply); }
+  catch { throw new Error('Tirion auth status did not return valid JSON; no model request sent'); }
+  return { tool, status };
+}
+
+export async function checkTirionSubscription(cwd: string, profile: string, timeout?: number) {
+  const { tool, status } = await tirionAuthStatus(cwd, profile, timeout);
+  if (!hasTirionSubscription(status)) {
+    throw new Error('No usable ChatGPT subscription sign-in for this Tirion CLI profile; no model request sent. ' +
+      'Check auth status in the same execution environment: a sandboxed subprocess may not see the terminal sign-in.');
   }
+  return tool;
+}
+
+export const tirionRepair: RepairAgent = async (prompt, cwd, profile) => {
+  const tool = await checkTirionSubscription(cwd, profile);
   const reply = await invoke(tool, ['--mode', 'build', '--build-provider-profile', profile, '--prompt', '-', '--format', 'text',
     '--quiet', '--ephemeral', '--deny-tool', '*', '--no-subagents', '--no-memory-auto-save', '--prompt-permission-mode', 'fail-on-ask',
     '--max-model-requests', '2', '--timeout', '120'], cwd, prompt);

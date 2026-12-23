@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scope": "es-toolkit",
+  "durationMinutes": 360,
+  "maxModelCalls": 9,
+  "provider": { "profile": "chatgpt" },
+  "fallback": { "profile": "google", "model": "gemini-3.5-flash-lite" },
+  "repair": "clamp-upper-v1"
+}

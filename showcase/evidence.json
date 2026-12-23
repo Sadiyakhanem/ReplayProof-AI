@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "overnight": {
+    "id": "omega-m8-20261222T112043878Z",
+    "start": "2026-12-22T11:20:48.809Z",
+    "end": "2026-12-22T17:25:47.861Z",
+    "timing": {
+      "elapsedMs": 21899052,
+      "activeMs": 21136660,
+      "idleMs": 0,
+      "unobservedMs": 762392
+    },
+    "verified": 405304,
+    "inconclusive": 64,
+    "requirements": {
+      "covered": 8,
+      "approved": 8
+    },
+    "handoffs": 25341,
+    "checkpoints": 31680,
+    "termination": "native-execution-inconclusive",
+    "lanes": [
+      {
+        "name": "chunk",
+        "passed": 55552,
+        "failed": 0
+      },
+      {
+        "name": "clamp · interval",
+        "passed": 55616,
+        "failed": 0
+      },
+      {
+        "name": "clamp · upper bound",
+        "passed": 16120,
+        "failed": 0
+      },
+      {
+        "name": "difference",
+        "passed": 55616,
+        "failed": 0
+      },
+      {
+        "name": "intersection",
+        "passed": 55616,
+        "failed": 0
+      },
+      {
+        "name": "partition",
+        "passed": 55616,
+        "failed": 0
+      },
+      {
+        "name": "range",
+        "passed": 55616,
+        "failed": 0
+      },
+      {
+        "name": "rangeRight",
+        "passed": 55552,
+        "failed": 0
+      }
+    ],
+    "bins": [
+      {
+        "at": "2026-12-22T11:20:48.809Z",
+        "verified": 10944,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T11:30:48.809Z",
+        "verified": 11712,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T11:40:48.809Z",
+        "verified": 11648,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T11:50:48.809Z",
+        "verified": 11776,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:00:48.809Z",
+        "verified": 11712,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:10:48.809Z",
+        "verified": 11520,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:20:48.809Z",
+        "verified": 11776,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:30:48.809Z",
+        "verified": 11776,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:40:48.809Z",
+        "verified": 11584,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T12:50:48.809Z",
+        "verified": 11648,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:00:48.809Z",
+        "verified": 11712,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:10:48.809Z",
+        "verified": 11704,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:20:48.809Z",
+        "verified": 11968,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:30:48.809Z",
+        "verified": 11840,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:40:48.809Z",
+        "verified": 12032,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T13:50:48.809Z",
+        "verified": 11968,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:00:48.809Z",
+        "verified": 12032,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:10:48.809Z",
+        "verified": 11136,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:20:48.809Z",
+        "verified": 9920,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:30:48.809Z",
+        "verified": 11392,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:40:48.809Z",
+        "verified": 10944,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T14:50:48.809Z",
+        "verified": 11072,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:00:48.809Z",
+        "verified": 8512,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:10:48.809Z",
+        "verified": 7808,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:20:48.809Z",
+        "verified": 7552,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:30:48.809Z",
+        "verified": 10304,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:40:48.809Z",
+        "verified": 11328,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T15:50:48.809Z",
+        "verified": 11520,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:00:48.809Z",
+        "verified": 10496,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:10:48.809Z",
+        "verified": 10432,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:20:48.809Z",
+        "verified": 11456,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:30:48.809Z",
+        "verified": 11584,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:40:48.809Z",
+        "verified": 11520,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T16:50:48.809Z",
+        "verified": 10752,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T17:00:48.809Z",
+        "verified": 11008,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T17:10:48.809Z",
+        "verified": 11456,
+        "inconclusive": 0
+      },
+      {
+        "at": "2026-12-22T17:20:48.809Z",
+        "verified": 5760,
+        "inconclusive": 64
+      }
+    ],
+    "milestones": [
+      {
+        "at": "2026-12-22T11:20:48.809Z",
+        "label": "Campaign started"
+      },
+      {
+        "at": "2026-12-22T17:25:47.857Z",
+        "label": "Batch became inconclusive"
+      },
+      {
+        "at": "2026-12-22T17:25:47.861Z",
+        "label": "Campaign settled"
+      }
+    ],
+    "provider": [
+      {
+        "at": "2026-12-22T11:21:00.611Z",
+        "provider": "GPT",
+        "status": "ok"
+      },
+      {
+        "at": "2026-12-22T11:21:24.406Z",
+        "provider": "GPT",
+        "status": "ok"
+      },
+      {
+        "at": "2026-12-22T11:22:52.340Z",
+        "provider": "GPT",
+        "status": "ok"
+      }
+    ],
+    "modelRequests": 3,
+    "inputTokens": 17487,
+    "outputTokens": 532
+  },
+  "repair": {
+    "id": "m5-simple-statistics-v2-20261222T180629052Z",
+    "before": {
+      "passed": 4,
+      "failed": 2
+    },
+    "after": {
+      "passed": 6,
+      "failed": 0
+    },
+    "gate": "OK",
+    "newCoverage": 100,
+    "analysisId": "e5b849ad-acba-4f30-807f-31bd038ad952",
+    "decision": "Accepted",
+    "timeline": [
+      {
+        "at": "2026-12-22T18:06:34.033Z",
+        "label": "Omega → Baseline regression tests"
+      },
+      {
+        "at": "2026-12-22T18:06:39.193Z",
+        "label": "Omega → Scoped repair"
+      },
+      {
+        "at": "2026-12-22T18:06:39.214Z",
+        "label": "Tirion dispatched via GPT"
+      },
+      {
+        "at": "2026-12-22T18:06:57.122Z",
+        "label": "Omega → Independent verification"
+      },
+      {
+        "at": "2026-12-22T18:07:02.771Z",
+        "label": "Omega → LCOV collection"
+      },
+      {
+        "at": "2026-12-22T18:07:03.241Z",
+        "label": "Omega → SonarQube quality gate"
+      },
+      {
+        "at": "2026-12-22T18:08:03.681Z",
+        "label": "Repair accepted"
+      }
+    ]
+  },
+  "recovery": {
+    "id": "m8-throughput-20261222T183447465Z",
+    "preserved": 4,
+    "added": 20,
+    "complete": 24,
+    "distinct": 1536,
+    "recommitted": 0,
+    "verdict": "PASS",
+    "timeline": [
+      {
+        "at": "2026-12-22T18:35:14.219Z",
+        "label": "Worker interruption confirmed"
+      },
+      {
+        "at": "2026-12-22T18:35:14.473Z",
+        "label": "Same run ID restart requested"
+      },
+      {
+        "at": "2026-12-22T18:35:19.970Z",
+        "label": "Resume committed to SQLite"
+      },
+      {
+        "at": "2026-12-22T18:37:00.608Z",
+        "label": "Recovery verification passed"
+      }
+    ]
+  }
+}

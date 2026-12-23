@@ -1,0 +1,375 @@
+{
+  "id": "toolkit-calibration-20261222T091820321Z",
+  "schemaVersion": 1,
+  "mode": "offline-calibration",
+  "target": {
+    "checkout": "m8-es-toolkit-1.53.2",
+    "revision": "1913a7627a2995b095249d6b0b6453b900cdd4bc",
+    "url": "https://github.com/toss/es-toolkit",
+    "license": "MIT"
+  },
+  "node": "v24.18.1",
+  "workloadSha256": "af393beb5beeceab99cfdab3567985fc22056d039cb23b3f0878d2d7a8ff94a6",
+  "startedAt": "2026-12-22T09:18:21.502Z",
+  "endedAt": "2026-12-22T09:19:14.246Z",
+  "timing": {
+    "elapsedMs": 52744,
+    "activeMs": 52690,
+    "idleMs": 0,
+    "unobservedMs": 54
+  },
+  "progress": {
+    "pending": 0,
+    "running": 0,
+    "retry": 0,
+    "complete": 7,
+    "blocked": 1,
+    "rejected": 0
+  },
+  "termination": "exhausted",
+  "providerRequests": 0,
+  "sonarRequests": 0,
+  "repairs": 0,
+  "work": {
+    "planned": 24,
+    "passed": 21,
+    "failed": 0,
+    "independentlyChecked": 21,
+    "confirmedFailures": 0
+  },
+  "coverage": {
+    "requirements": {
+      "checked": 21,
+      "planned": 24
+    },
+    "code": "not-measured"
+  },
+  "capacity": {
+    "measuredBatches": 7,
+    "measuredExecutionMs": 1409,
+    "distinctBatchesForSixHoursAtMeasuredRate": 107311,
+    "sixHourReadiness": "not-established"
+  },
+  "batches": [
+    {
+      "id": "array-selection",
+      "modules": [
+        "array/difference",
+        "array/intersection",
+        "array/partition"
+      ],
+      "requirements": [
+        {
+          "id": "inventory-reconciliation",
+          "behavior": "Restore selected quantities from the ordered common and missing inventory groups."
+        },
+        {
+          "id": "partition-filter-agreement",
+          "behavior": "Partition by membership into two stable lists that agree with explicit selections."
+        },
+        {
+          "id": "staged-deny-lists",
+          "behavior": "Sequential exclusions are equivalent to a combined deny list without modifying the input."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:18:27.044Z",
+          "status": "pass",
+          "passed": [
+            "inventory-reconciliation",
+            "partition-filter-agreement",
+            "staged-deny-lists"
+          ],
+          "failed": [],
+          "durationMs": 152,
+          "reportSha256": "034bbb77779b201bce9425916e0bf20bcece60688a8e2d6a245805d1f79d50c3"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "array-records",
+      "modules": [
+        "array/groupBy",
+        "array/keyBy",
+        "array/zip",
+        "array/unzip"
+      ],
+      "requirements": [
+        {
+          "id": "latest-record-by-group",
+          "behavior": "Indexes select the final value for each key without changing the original grouping order."
+        },
+        {
+          "id": "table-column-roundtrip",
+          "behavior": "Zipping equal-width columns and unzipping rows preserves positional alignment and duplicate values."
+        },
+        {
+          "id": "grouped-column-pairs",
+          "behavior": "Grouping zipped records keeps payloads in the original order within each key."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:18:32.297Z",
+          "status": "pass",
+          "passed": [
+            "latest-record-by-group",
+            "table-column-roundtrip",
+            "grouped-column-pairs"
+          ],
+          "failed": [],
+          "durationMs": 138,
+          "reportSha256": "df5b5707294af712c221216e4299f311fc4df929e4cceec72be1fee79fc9cade"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "object-projection",
+      "modules": [
+        "object/pick",
+        "object/omit",
+        "object/mapValues"
+      ],
+      "requirements": [
+        {
+          "id": "redact-then-transform",
+          "behavior": "Omitting private fields before mapping exposes only selected values to the mapper."
+        },
+        {
+          "id": "picking-commutes-with-pure-map",
+          "behavior": "A value-only transform gives the same result before or after selecting fields."
+        },
+        {
+          "id": "scoped-second-projection",
+          "behavior": "Repeated projections use the remaining own keys and omit absent fields."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:18:37.239Z",
+          "status": "pass",
+          "passed": [
+            "redact-then-transform",
+            "picking-commutes-with-pure-map",
+            "scoped-second-projection"
+          ],
+          "failed": [],
+          "durationMs": 143,
+          "reportSha256": "82787765f4e729c3aebf80560469502e4a2e0ade3a7539f6c49584078b8adf0f"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "numeric-series",
+      "modules": [
+        "math/range",
+        "math/rangeRight",
+        "math/sum",
+        "math/mean"
+      ],
+      "requirements": [
+        {
+          "id": "series-total",
+          "behavior": "A stepped half-open range has the exact total of its bounded integer series."
+        },
+        {
+          "id": "reverse-series-center",
+          "behavior": "Reversing a stepped range preserves its mean at the midpoint of its included endpoints."
+        },
+        {
+          "id": "series-adjacent-windows",
+          "behavior": "Adjacent aligned half-open ranges join without a duplicated boundary."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:18:45.111Z",
+          "status": "pass",
+          "passed": [
+            "series-total",
+            "reverse-series-center",
+            "series-adjacent-windows"
+          ],
+          "failed": [],
+          "durationMs": 391,
+          "reportSha256": "aeaf11f31d22b4a189fc3179210773a52a07e0e04c5c1a02cb99a9da47e98b70"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "text-normalization",
+      "modules": [
+        "string/camelCase",
+        "string/snakeCase",
+        "string/kebabCase"
+      ],
+      "requirements": [
+        {
+          "id": "slug-to-field-name",
+          "behavior": "A normalized slug converts to the same field name as its ordinary space-delimited input."
+        },
+        {
+          "id": "mixed-delimiter-canonicalization",
+          "behavior": "Repeated conversion between underscore and hyphen naming preserves the word boundaries."
+        },
+        {
+          "id": "camel-to-column-key",
+          "behavior": "A converted camel-case field yields the same snake-case column key as the original words."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:18:53.159Z",
+          "status": "pass",
+          "passed": [
+            "slug-to-field-name",
+            "mixed-delimiter-canonicalization",
+            "camel-to-column-key"
+          ],
+          "failed": [],
+          "durationMs": 198,
+          "reportSha256": "9d4871719b3cd8d423e53a2de013ab63a2980728e84c10fe80c8341bb5bd6d2d"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "map-pipelines",
+      "modules": [
+        "map/filter",
+        "map/mapValues",
+        "map/reduce"
+      ],
+      "requirements": [
+        {
+          "id": "filter-before-keyed-map",
+          "behavior": "A keyed map transform sees selected entries in insertion order and leaves the source intact."
+        },
+        {
+          "id": "mapped-entry-reduction",
+          "behavior": "Mapped entries preserve keys for an ordered reducer with an explicit accumulator."
+        },
+        {
+          "id": "empty-selection-fold",
+          "behavior": "Filtering every entry out of a nonempty map preserves the explicit reducer seed."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:19:00.633Z",
+          "status": "pass",
+          "passed": [
+            "filter-before-keyed-map",
+            "mapped-entry-reduction",
+            "empty-selection-fold"
+          ],
+          "failed": [],
+          "durationMs": 205,
+          "reportSha256": "be42ad460d0817a38bfefe6987a5982d337382829f35085ea8af5ecb7d45716b"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "set-pipelines",
+      "modules": [
+        "set/filter",
+        "set/map",
+        "set/reduce"
+      ],
+      "requirements": [
+        {
+          "id": "deduplicate-before-reduce",
+          "behavior": "Mapping collisions collapse before reduction and first-seen order is retained."
+        },
+        {
+          "id": "transform-then-filter",
+          "behavior": "Filtering transformed set members sees transformed values, not source values."
+        },
+        {
+          "id": "set-empty-identity",
+          "behavior": "A filtered-out set remains empty after mapping and retains the explicit fold seed."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:19:07.330Z",
+          "status": "pass",
+          "passed": [
+            "deduplicate-before-reduce",
+            "transform-then-filter",
+            "set-empty-identity"
+          ],
+          "failed": [],
+          "durationMs": 182,
+          "reportSha256": "251ce8b345ba9985b2d2b13b93361d29c7190bf5d43ad9e53f488ec430bd2a01"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    },
+    {
+      "id": "iterator-pipelines",
+      "modules": [
+        "iterator/range",
+        "iterator/scan",
+        "iterator/dropWhile",
+        "iterator/takeWhile",
+        "iterator/zip"
+      ],
+      "requirements": [
+        {
+          "id": "bounded-running-sum",
+          "behavior": "A lazy bounded interval feeds an inclusive running total that retains the initial accumulator."
+        },
+        {
+          "id": "zip-after-leading-drop",
+          "behavior": "Dropping the initial run aligns the remaining positions with a shorter labels source."
+        },
+        {
+          "id": "running-count-prefix",
+          "behavior": "Taking a running total gives the first allowed prefix and does not include the threshold item."
+        }
+      ],
+      "receipts": [
+        {
+          "phase": "initial",
+          "at": "2026-12-22T09:19:14.234Z",
+          "status": "inconclusive",
+          "passed": [],
+          "failed": [],
+          "durationMs": 196,
+          "reportSha256": "91edd8c9880445c527655d3b9a0e02c391a73ce9e976d882aebe9723ea4b868b"
+        }
+      ],
+      "confirmedFailures": [],
+      "unreproducedFailures": [],
+      "unresolvedFailures": []
+    }
+  ]
+}
